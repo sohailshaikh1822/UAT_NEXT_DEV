@@ -1,0 +1,921 @@
+﻿@using Newtonsoft.Json;
+<link href="~/css/TestExecution/TestLog.css" rel="stylesheet" />
+
+<script src="~/tinymce/tinymce.min.js"
+        referrerpolicy="origin"></script>
+<body>
+
+
+    @if (ViewBag.TestLogs != null)
+    {
+
+        var testLog = ViewBag.TestLogs[0];
+        var testRunData = ViewBag.TestRunData;
+        var statusOptions = ViewBag.StatusOptions;
+        var categoryOptions = ViewBag.CategoryOptions;
+
+        var TestLogId = testLog.id;
+        var SelectedTestRunId = testRunData.SelectedTestRunId;
+        var TestCaseId = 0;
+        var TestCaseVersionId = testLog.test_case_version_id;
+        var ExeStartDate = testLog.exe_start_date;
+        var ExeEndDate = testLog.exe_end_date;
+
+        var attachments = ((IEnumerable<dynamic>)ViewBag.Attachments).OrderBy(a => (string)a.Name);
+
+        <input type="hidden" id="TestLogId" value="@TestLogId" />
+        <input type="hidden" id="SelectedTestRunId" value="@SelectedTestRunId" />
+        <input type="hidden" id="TestCaseId" value="@TestCaseId" />
+        <input type="hidden" id="TestCaseVersionId" value="@TestCaseVersionId" />
+        <input type="hidden" id="ExeStartDate" value="@ExeStartDate" />
+        <input type="hidden" id="ExeEndDate" value="@ExeEndDate" />
+
+
+        @await Component.InvokeAsync("ModalDialog");
+
+        <div class="test-run-breadcrumbs">
+            <div class="test-run-text-2" id="testRunPid">@testRunData.SelectedTestRunPid</div>
+            <img class="testcase-img-2" src="~/images/frame-1.svg" />
+            <div class="test-run-text-2" id="testCasePid">@testRunData.SelectedTestRunTestCasePid</div>
+        </div>
+        <div class="test-run-cases">
+            <div class="test-run-frame-3">
+                <div class="test-run-text-3">@testRunData.SelectedTestRunPid</div>
+                <div class="test-run-supporting-text-wrapper test-run-name-parent"><div class="test-run-name">@testRunData.SelectedTestRunName</div></div>
+                <button class="test-run-button" id="submitButton"><div class="test-run-save">SAVE</div></button>
+                <button class="test-run-button-2" id="closeButton"><div class="test-run-text-wrapper-2">CLOSE</div></button>
+            </div>
+            <div class="test-run-frame-4" id="test-run-frames">
+                <div class="test-run-frame-5">
+                    <div class="test-run-frame-6">
+                        <div class="test-run-frame-6-1">
+                            <div class="test-run-form-text-field">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-3">QA User:</div></div>
+                                <div class="test-run-wrapper">
+                                    <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testSuite">@testRunData.SelectedAssignTo</div></div>
+                                </div>
+                            </div>
+                            <div class="test-run-form-text-field">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-3">Business User:</div></div>
+                                <div class="test-run-wrapper">
+                                    <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testSuite">@testRunData.BusinessUser</div></div>
+                                </div>
+                            </div>
+                        </div>
+                        @*   <div class="test-run-form-text-field">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-3">Test Cycle:</div></div>
+                                <div class="test-run-wrapper">
+                                    <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testCycle">@testRunData.SelectedTestCycleName</div></div>
+                                </div>
+                            </div> *@
+                        <div class="test-run-form-text-field">
+                            <div class="test-run-header">
+                                <div class="test-run-text-wrapper-3">Status:</div>
+                            </div>
+                            <div class="test-run-frame-7">
+                                <div class="test-run-input-status">
+                                    <div class="test-run-div">
+                                        @if (testLog.test_step_logs != null)
+                                        {
+                                            <select id="status" name="status" class="test-run-text select-dropdown">
+                                                <!-- Display the current status as the default selected option -->
+                                                <option value="@testLog.status.id">
+                                                    @testLog.status.name
+                                                </option>
+
+                                                <!-- Loop through status options, excluding the "unexecuted" option if the test is executed -->
+                                                @foreach (var statusOption in statusOptions)
+                                                {
+                                                    // Check that the option is active, not the current status, and not "unexecuted"
+                                                    if (statusOption.is_active == true && statusOption.value != @testLog.status.id && statusOption.label.ToLower() != "unexecuted")
+                                                    {
+                                                        <option value="@statusOption.value">
+                                                            @statusOption.label
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                    </div>
+                                    <img class="test-run-chevron-down" src="~/images/chevron-down-3.svg" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="test-run-frame-6">
+                        @*   <div class="test-run-form-text-field">
+                                <div class="test-run-frame-8">
+                                    <div class="test-run-header"><div class="test-run-text-wrapper-3">Test Case:</div></div>
+                                    <div class="test-run-wrapper">
+                                        <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testCase">@testRunData.SelectedTestRunTestCasePid</div></div>
+                                    </div>
+                                </div>
+                            </div> *@
+                        @*  <div class="test-run-form-text-field">
+                                <div class="test-run-frame-8">
+                                    <div class="test-run-header"><div class="test-run-text-wrapper-3">Test Suite:</div></div>
+                                    <div class="test-run-wrapper">
+                                        <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testSuite">@testRunData.SelectedTestSuiteName</div></div>
+                                    </div>
+                                </div>
+                            </div> *@
+                        <div class="test-run-description">
+                            <div class="test-run-header"><div class="test-run-text-wrapper-3">Precondition</div></div>
+                            <div class="test-run-prototype"><div class="test-run-text-wrapper-7" id="precondition" name="precondition"> @Html.Raw(@testRunData.Precondition)</div></div>
+                        </div>
+
+
+                    </div>
+                </div>
+                <div class="test-run-form-text-field">
+                    <div class="test-run-frame-8">
+                        <div class="test-run-header"><div class="test-run-text-wrapper-3">Defect</div></div>
+                        <div class="test-run-frame-7">
+
+                            <div class="test-run-frame-9" id="defect">
+                                @if (@testLog.defects != null)
+                                {
+                                    @foreach (var def in @testLog.defects)
+                                    {
+                                        <input type="hidden" class="modal-defect-data" data-summary="@def.summary" data-status="@def.status" data-pid="@def.pid" />
+                                        <a href="your-link-url/@def.pid" data-id="@def.id" class="test-run-div-wrapper">
+                                            <div class="test-run-text-wrapper-5">
+                                                @def.pid
+                                            </div>
+                                        </a>
+                                    }
+                                }
+                                else
+                                {
+                                    <button class="test-run-div-wrapper no-hover-effect">
+                                        <div class="test-run-text-wrapper-5">
+                                            No Defect
+                                        </div>
+                                    </button>
+                                }
+                            </div>
+
+
+                            <button class="test-run-button-3" id="linkDefectBtn"><div class="test-run-text-wrapper-2">LINK DEFECT</div></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="test-run-frame-10">
+                    <div class="test-run-frame-wrapper">
+                        <div class="test-run-frame-11">
+                            <div class="test-run-frame-12">
+                                <div class="test-run-header-2"><div class="test-run-text-wrapper-8">Test Logs</div></div>
+                                <div class="test-run-component">
+                                    <div class="test-run-radio">
+                                        <input id="businessStep" type="radio" name="filterRadio" value="Business" class="test-run-radio-input">
+                                        <label class="test-run-text-5" for="businessStep">Show Only Business Test Steps</label>
+                                    </div>
+                                    <div class="test-run-radio">
+                                        <input id="viewAll" type="radio" name="filterRadio" value="All" class="test-run-radio-input" checked>
+                                        <label class="test-run-text-5" for="viewAll">Show All Steps</label>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="test-run-form-text-field-2">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-8">Update Selected:</div></div>
+                                <div class="test-run-frame-7">
+                                    <div class="test-run-input-status">
+                                        <div class="test-run-div">
+                                            <select id="markStatus" name="status" class="test-run-text select-dropdown">
+                                                @foreach (var statusOption in statusOptions)
+                                                {
+                                                    if (@statusOption.label != "Unexecuted")
+                                                    {
+                                                        <option value="@statusOption.value">
+                                                            @statusOption.label
+                                                        </option>
+
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <img class="test-run-chevron-down" src="/images/chevron-down-3.svg" alt="Dropdown Icon">
+                                    </div>
+                                    <button class="test-run-button-3" id="selectedStepsButton"><div class="test-run-text-wrapper-2">UPDATE</div></button>
+                                    <button class="test-run-button-3" id="log-attachment"><i class="fa-solid fa-paperclip" style="color: #74C0FC;"></i> <div class="test-run-text-wrapper-2">ATTACHMENTS</div></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table">
+                        <div class="table-header">
+                            <div class="table-row">
+                                <div class="table-cell checkbox-cell"><input type="checkbox" id="masterCheckbox"></div>
+                                <div class="table-cell step-number">Step Number</div>
+                                @*  <div class="table-cell header-test-case-id">Test Case ID</div> *@
+                                <div class="table-cell uat-category-header">UAT Category</div>
+                                <div class="table-cell header-name">Test Step</div>
+                                <div class="table-cell header-expected-result">Expected Result</div>
+                                <div class="table-cell header-actual-result">Actual Result</div>
+                                <div class="table-cell header-status">Status</div>
+
+                            </div>
+                        </div>
+                        <div class="table-body" id="testStepsTable">
+                            @if (testLog.test_step_logs != null)
+                            {
+                                var testSteps = testLog.test_step_logs;
+
+                                if (testSteps.Count > 0)
+                                {
+                                    foreach (var testStep in testSteps)
+                                    {
+                                        <div class="table-row">
+                                            <div class="table-row-cell checkbox-cell"><input type="checkbox" class="row-checkbox"></div>
+
+                                            <div class="table-row-cell step-number">@testStep.order</div>
+                                            @if (testStep.customFieldInfo != null)
+                                            {
+                                                var customFields = testStep.customFieldInfo as List<UAT_NextProj.Models.TestLogCustomFieldInfo>;
+                                                var customField = customFields?.FirstOrDefault(field => field.id == UAT_NextProj.Common_API.TestStepFieldsId.UATCategoryID && !string.IsNullOrEmpty(field.value));
+                                                @if (customField != null)
+                                                {
+                                                    foreach (var categoryOption in categoryOptions)
+                                                    {
+                                                        if (categoryOption.value.ToString() == customField.value)
+                                                        {
+                                                            <div class="table-row-cell uat-category" data-category="@categoryOption.value" name="TestLogs[@testStep.order].UAT_Category">@categoryOption.label</div>
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <div class="table-row-cell uat-category" name="TestLogs[@testStep.order].UAT_Category"> @customField?.value</div>
+                                                }
+                                            }
+                                            @if (testStep.called_test_case_id != 0)
+                                            {
+                                                <div class="table-row-cell name" name="TestLogs[@testStep.order].description">
+                                                    <div class="call-tc-container">
+                                                        <div class="call-tc-name">
+                                                            @Html.Raw(testStep.description)
+                                                        </div>
+                                                        <div class="icon">
+                                                            <a class="link-icon" aria-label="Link">
+                                                                <i class="fas fa-link"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            }
+                                            else
+                                            {
+                                                <div class="table-row-cell name" name="TestLogs[@testStep.order].description">@Html.Raw(testStep.description)</div>
+
+                                            }
+
+                                            <div class="table-row-cell expected-result" name="TestLogs[@testStep.order].expected_result">@Html.Raw(testStep.expected_result)</div>
+                                            <div class="table-row-cell-actual-result actual-result">
+                                                <div class="text-container">
+                                                    <div contenteditable="true" class="non-expandable-textarea" name="TestLogs[@testStep.order].actual_result">@Html.Raw(testStep.actual_result)</div>
+                                                    <div contenteditable="false" class="editor-icon" style="display:none;">
+                                                        <i class="fa fa-pencil "></i>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+
+                                            <input class="input" type="hidden" name="TestLogs[@testStep.order].test_step_id" value="@testStep.test_step_id" />
+                                            <input class="input" type="hidden" name="TestLogs[@testStep.order].test_step_log_id" value="@testStep.test_step_log_id" />
+                                            <input class="input" type="hidden" name="TestLogs[@testStep.order].called_test_case_id" value="@testStep.called_test_case_id" />
+                                            <div class="table-row-cell status">
+                                                <div class="test-run-input-3">
+                                                    <div class="test-run-div">
+                                                        <select name="TestLogs[@testStep.order].status_id" class="test-run-text select-dropdown">
+                                                            @if (@testStep.status.name == "Unexecuted")
+                                                            {
+                                                                <option value="@testStep.status.id" selected disabled>@testStep.status.name</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@testStep.status.id">@testStep.status.name</option>
+                                                            }
+
+                                                            @foreach (var statusOption in statusOptions)
+                                                            {
+                                                                if (statusOption.is_active == true && statusOption.value != @testStep.status.id && statusOption.label.ToLower() != "unexecuted")
+                                                                {
+                                                                    <option value="@statusOption.value">
+                                                                        @statusOption.label
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                    <img class="test-run-chevron-down-2" src="/images/chevron-down-3.svg" alt="Dropdown Icon">
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    }
+                                }
+
+                            }
+
+                            else
+                            {
+                                <div class="table-row">
+                                    <div class="table-row">
+                                        <span>No Test Log Available</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Modal for Defect -->
+        <div class="modal-overlay" id="defectModal">
+            <div class="link-defect-popup">
+                <div class="content-wrapper">
+                    <div class="modal-frame">
+                        <div class="modal-supporting-text-wrapper">
+                            <img class="defect-modal-search" src="/images/search-1.svg">
+                            <input class="modal-supporting-text" id="searchInput" placeholder="Enter Defect ID/Summary" style="width: 100%;" />
+                        </div>
+                        <button class="modal-button" id="modalDefectSearch"><div class="modal-search">SEARCH</div></button>
+                    </div>
+                    <span class="result-message" id="error-text"></span>
+                </div>
+                <div class="modal-div" id="modalBody">
+                    <div class="modal-frame-1 header-row">
+                        <div class="modal-header"><div class="modal-text-wrapper">ID</div></div>
+                        <div class="modal-header"><div class="modal-text-wrapper">Summary</div></div>
+                        <div class="modal-header"><div class="modal-text-wrapper">Status</div></div>
+                        <div class="modal-header"><div class="modal-text-wrapper">Action</div></div>
+                    </div>
+                </div>
+
+                <div class="modal-frame-6">
+                    <button class="modal-button-2" id="btnNewDefect"><div class="modal-text-wrapper-5">NEW</div></button>
+                    <button class="modal-button-2" id="closeModalButton"><div class="modal-text-wrapper-5">CLOSE</div></button>
+                </div>
+            </div>
+        </div>
+
+        //defect modal for linking
+
+        <div class="defect-modal-overlay" id="linkDefectModal">
+            <div class="defect-modal-link-defect-search">
+                <div class="content-wrapper">
+                    <div class="defect-modal-frame">
+                        <div class="defect-modal-div">
+                            <div class="defect-modal-supporting-text-wrapper">
+                                <img class="defect-modal-search" src="/images/search-1.svg">
+                                <input type="text" class="defect-modal-supporting-text" id="searchInputDefectModal" placeholder="Enter Defect ID/Summary">
+                            </div>
+                            <button class="defect-modal-button" id="searchDefectButton">
+                                <div class="defect-modal-search">SEARCH</div>
+                            </button>
+                        </div>
+                    </div>
+                    <span class="result-message" id="error-text-2"></span>
+                </div>
+                <header class="defect-modal-header">
+                    <div class="defect-modal-text-wrapper">Search Results</div>
+                </header>
+                <div class="defect-modal-frame-2">
+                    <div class="defect-modal-frame-3" id="modalDefectBody">
+                        <div class="defect-modal-header-2">
+                            @* <div class="defect-modal-header-cell">
+                                    <input type="checkbox" class="modal-header-checkbox" id="headerCheckbox" />
+
+                                </div> *@
+                            <div class="defect-modal-header-cell defect-id">
+                                <div class="defect-modal-text-wrapper-2">ID</div>
+                            </div>
+                            <div class="defect-modal-header-cell defect-summary">
+                                <div class="defect-modal-text-wrapper-2">Summary</div>
+                            </div>
+                            <div class="defect-modal-header-cell defect-status">
+                                <div class="defect-modal-text-wrapper-2">Status</div>
+                            </div>
+                        </div>
+                        <div id="defectSearchScrollableContainer">
+                            @*row will render here*@
+
+                        </div>
+                    </div>
+                </div>
+                <div class="defect-modal-frame-7">
+                    <button class="defect-modal-button-2" id="linkDefect">
+                        <div class="defect-modal-text-wrapper-5">LINK</div>
+                    </button>
+                    <button class="defect-modal-button-2" id="closeLinkDefectModal">
+                        <div class="defect-modal-text-wrapper-5">CANCEL</div>
+                    </button>
+                </div>
+            </div>
+            @* <div class="modal-load-spinner" id="modal-loading-spinner">
+                    <div class="modal-spinner"></div>
+                </div> *@
+        </div>
+
+        <div id="attachment-popup" class="attachment-popup" style="display:none;">
+            <div class="attachment-popup-content">
+                <div class="attachment-popup-header">
+                    @*<div class="attachment-header">Attachments</div>*@
+                    <button class="attachment-close-btn">✖</button>
+                </div>
+
+                <div class="attachment-header-list-item">
+                    <span class="attachment-header-file-name">File Name</span>
+                    <span class="attachment-action">Action</span>
+                </div>
+                    <!-- File List -->
+                    <div id="attachment-list" class="attachment-item-list">
+                        @if (ViewBag.Attachments != null)
+                        {
+
+                            @foreach (var attachment in attachments)
+                            {
+                                <div class="attachment-list-item">
+                                    <span class="downloadLink" data-testlog-id="@attachment.Artifact_id" data-attachment-id="@attachment.Id"> @attachment.Name</span>
+                                    <button data-attachment-id="@attachment.Id" data-testlog-id="@attachment.Artifact_id" class="attachment-delete-item">❌</button>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="attachment-popup-footer">
+                        <!-- Drag and Drop Area -->
+                        <div id="attachment-drop-area" class="attachment-drop-area">
+                            <p>Drag & Drop files here or <button class="attachment-upload-btn" id="attachment-file-select"><i class="fa-solid fa-upload" style="color: #0378f5;"></i> UPLOAD</button></p>
+                            <input type="file" id="attachment-file-input" accept=".xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png,.pdf,.mp4" multiple hidden>
+                        </div>
+
+                        <button class="attachment-save-btn">SAVE</button>
+                    </div>
+                </div>
+        </div>
+    }
+
+    else
+    {
+        var testExecution = ViewBag.TestExecutions[0];
+        var testSteps = ViewBag.TestSteps;
+        var testRunData = ViewBag.TestRunData;
+        var statusOptions = ViewBag.StatusOptions;
+        var categoryOptions = ViewBag.CategoryOptions;
+
+        var TestLogId = 0;
+        var SelectedTestRunId = testRunData.SelectedTestRunId;
+        var TestCaseId = testExecution.testCaseId;
+        var TestCaseVersionId = testExecution.test_case_version_id;
+        var ExeStartDate = testExecution.created_date;
+        var ExeEndDate = testExecution.last_modified_date;
+
+        <input type="hidden" id="TestLogId" value="@TestLogId" />
+        <input type="hidden" id="SelectedTestRunId" value="@SelectedTestRunId" />
+        <input type="hidden" id="TestCaseId" value="@TestCaseId" />
+        <input type="hidden" id="TestCaseVersionId" value="@TestCaseVersionId" />
+        <input type="hidden" id="ExeStartDate" value="@ExeStartDate" />
+        <input type="hidden" id="ExeEndDate" value="@ExeEndDate" />
+
+        <div class="test-run-breadcrumbs">
+            <div class="test-run-text-2" id="testRunPid">@testRunData.SelectedTestRunPid</div>
+            <img class="testcase-img-2" src="~/images/frame-1.svg" />
+            <div class="test-run-text-2" id="testCasePid">@testRunData.SelectedTestRunTestCasePid</div>
+        </div>
+
+
+        <div class="test-run-cases">
+            <div class="test-run-frame-3">
+                <div class="test-run-text-3">@testRunData.SelectedTestRunPid</div>
+                <div class="test-run-supporting-text-wrapper test-run-name-parent"><div class="test-run-name">@testRunData.SelectedTestRunName</div></div>
+                <button class="test-run-button" id="submitButton"><div class="test-run-save">SAVE</div></button>
+                <button class="test-run-button-2" id="closeButton"><div class="test-run-text-wrapper-2">CLOSE</div></button>
+            </div>
+            <div class="test-run-frame-4" id="test-run-frames">
+                <div class="test-run-frame-5">
+                    <div class="test-run-frame-6">
+                        <div class="test-run-frame-6-1">
+                            <div class="test-run-form-text-field">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-3">QA User:</div></div>
+                                <div class="test-run-wrapper">
+                                    <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testSuite">@testRunData.SelectedAssignTo</div></div>
+                                </div>
+                            </div>
+                            <div class="test-run-form-text-field">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-3">Business User:</div></div>
+                                <div class="test-run-wrapper">
+                                    <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testSuite">@testRunData.BusinessUser</div></div>
+                                </div>
+                            </div>
+                        </div>
+                        @*   <div class="test-run-form-text-field">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-3">Test Cycle:</div></div>
+                                <div class="test-run-wrapper">
+                                    <div class="test-run-input-2"><div class="test-run-text-wrapper-4" id="testCycle">@testRunData.SelectedTestCycleName</div></div>
+                                </div>
+                            </div> *@
+                        <div class="test-run-form-text-field">
+                            <div class="test-run-header">
+                                <div class="test-run-text-wrapper-3">
+                                    Status:<span class="required-asterisk">*</span>
+                                </div>
+                            </div>
+                            <div class="test-run-frame-7">
+                                <div class="test-run-input-3">
+                                    <div class="test-run-div">
+                                        @if (testExecution.test_case != null)
+                                        {
+                                            <select id="status" name="status" class="test-run-text select-dropdown" data-test-run="unexecuted">
+                                                <option value="605" selected>
+                                                    Unexecuted
+                                                </option>
+
+                                                @foreach (var statusOption in statusOptions)
+                                                {
+                                                    if (statusOption.is_active == true && statusOption.label != "Unexecuted")
+                                                    {
+                                                        <option value="@statusOption.value">
+                                                            @statusOption.label
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                    </div>
+                                    <img class="test-run-chevron-down" src="~/images/chevron-down-3.svg" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="test-run-frame-6">
+                        <div class="test-run-description">
+                            <div class="test-run-header"><div class="test-run-text-wrapper-3">Precondition</div></div>
+                            <div class="test-run-prototype"><div class="test-run-text-wrapper-7" id="precondition" name="precondition"> @Html.Raw(@testRunData.Precondition)</div></div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="test-run-form-text-field">
+                    <div class="test-run-frame-8">
+                        <div class="test-run-header"><div class="test-run-text-wrapper-3">Defect</div></div>
+                        <div class="test-run-frame-7">
+                            <div class="test-run-frame-9" id="defect">
+                                <button class="test-run-div-wrapper no-hover-effect">
+                                    <div class="test-run-text-wrapper-5">
+                                        No Defect
+                                    </div>
+                                </button>
+                            </div>
+                            <button class="test-run-button-3" id="linkDefectBtn"><div class="test-run-text-wrapper-2">LINK DEFECT</div></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="test-run-frame-10">
+                    <div class="test-run-frame-wrapper">
+                        <div class="test-run-frame-11">
+                            <div class="test-run-frame-12">
+                                <div class="test-run-header-2"><div class="test-run-text-wrapper-8">Test Logs</div></div>
+                                <div class="test-run-component">
+                                    <div class="test-run-radio">
+                                        <input id="businessStep" type="radio" name="filterRadio" value="Business" class="test-run-radio-input">
+                                        <label class="test-run-text-5" for="businessStep">Show Only Business Test Steps</label>
+                                    </div>
+                                    <div class="test-run-radio">
+                                        <input id="viewAll" type="radio" name="filterRadio" value="All" class="test-run-radio-input" checked>
+                                        <label class="test-run-text-5" for="viewAll">Show All Steps</label>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="test-run-form-text-field-2">
+                                <div class="test-run-header"><div class="test-run-text-wrapper-8">Update Selected:</div></div>
+                                <div class="test-run-frame-7">
+                                    <div class="test-run-input-3">
+                                        <div class="test-run-div">
+                                            <select id="markStatus" name="status" class="test-run-text select-dropdown">
+                                                @foreach (var statusOption in statusOptions)
+                                                {
+                                                    if (@statusOption.label != "Unexecuted")
+                                                    {
+                                                        <option value="@statusOption.value">
+                                                            @statusOption.label
+                                                        </option>
+
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <img class="test-run-chevron-down" src="/images/chevron-down-3.svg" alt="Dropdown Icon">
+                                    </div>
+                                    <button class="test-run-button-3" id="selectedStepsButton"><div class="test-run-text-wrapper-2">UPDATE</div></button>
+                                    <button class="test-run-button-3" id="log-attachment"><i class="fa-solid fa-paperclip" style="color: #74C0FC;"></i> <div class="test-run-text-wrapper-2">ATTACHMENTS</div></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table">
+                        <div class="table-header">
+                            <div class="table-row">
+                                <div class="table-cell checkbox-cell"><input type="checkbox" id="masterCheckbox"></div>
+                                <div class="table-cell step-number">Step Number</div>
+                                @*   <div class="table-cell header-test-case-id">Test Case ID</div> *@
+                                <div class="table-cell uat-category-header">UAT Category</div>
+                                <div class="table-cell header-name">Test Step</div>
+                                <div class="table-cell header-expected-result">Expected Result</div>
+                                <div class="table-cell header-actual-result">Actual Result</div>
+                                <div class="table-cell header-status">Status</div>
+                            </div>
+                        </div>
+                        <div class="table-body" id="testStepsTable">
+                            @if (testSteps != null)
+                            {
+                                @* var testSteps = testExecution.test_case.test_steps; *@
+                                var slNo = 0;
+
+                                foreach (var testStep in testSteps)
+                                {
+                                    slNo++;
+                                    <div class="table-row">
+                                        <div class="table-row-cell checkbox-cell"><input type="checkbox" class="row-checkbox"></div>
+
+                                        <div class="table-row-cell step-number">@slNo</div>
+                                        @*  <div class="table-row-cell test-case-id">TC001</div> *@
+                                        @if (testStep.customFieldInfo != null)
+                                        {
+                                            var customFields = testStep.customFieldInfo as List<UAT_NextProj.Models.ExecCustomFieldInfo>;
+                                            var customField = customFields?.FirstOrDefault(field => field.id == UAT_NextProj.Common_API.TestStepFieldsId.UATCategoryID && !string.IsNullOrEmpty(field.value));
+                                            @if (customField != null)
+                                            {
+                                                foreach (var categoryOption in categoryOptions)
+                                                {
+                                                    if (categoryOption.value.ToString() == customField.value)
+                                                    {
+                                                        <div class="table-row-cell uat-category" data-category="@categoryOption.value" name="TestLogs[@slNo].UAT_Category">@categoryOption.label</div>
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="table-row-cell uat-category" name="TestLogs[@slNo].UAT_Category"> @customField?.value</div>
+                                            }
+                                        }
+                                        @if (testStep.IsCalledTestCase != false)
+                                        {
+                                            <div class="table-row-cell name" name="TestLogs[@slNo].description">
+                                                <div class="call-tc-container">
+                                                    <div class="call-tc-name">
+                                                        @Html.Raw(testStep.description)
+                                                    </div>
+                                                    <div class="icon">
+                                                        <a class="link-icon" aria-label="Link">
+                                                            <i class="fas fa-link"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        }
+                                        else
+                                        {
+                                            <div class="table-row-cell name" name="TestLogs[@slNo].description">@Html.Raw(testStep.description)</div>
+                                        }
+
+                                        <div class="table-row-cell expected-result" name="TestLogs[@slNo].expected_result">@Html.Raw(testStep.expected)</div>
+                                        @*<div class="table-row-cell-actual-result actual-result"><textarea class="non-expandable-textarea" name="TestLogs[@testStep.order].actual_result"></textarea></div>*@
+                                        <div class="table-row-cell-actual-result actual-result">
+                                            <div class="text-container">
+                                                <div contenteditable="true" class="non-expandable-textarea" name="TestLogs[@slNo].actual_result">
+                                                </div>
+                                                <div contenteditable="false" class="editor-icon" style="display:none;">
+                                                    <i class="fa fa-pencil "></i>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+
+                                        <input class="input" type="hidden" name="TestLogs[@slNo].test_step_id" value="@testStep.id" />
+
+                                        <input class="input" type="hidden" name="TestLogs[@slNo].called_test_case_id" value="@testStep.CalledTestCaseId" />
+
+                                        <input class="input" type="hidden" name="TestLogs[@slNo].parent_id" value="@testStep.ParentTestStepId" />
+
+                                        <input class="input" type="hidden" name="TestLogs[@slNo].test_step_log_id" value="0" />
+                                        <div class="table-row-cell status">
+                                            <div class="test-run-input-3">
+                                                <div class="test-run-div">
+                                                    <select name="TestLogs[@slNo].status_id" class="test-run-text select-dropdown">
+
+                                                        <option value=605 selected disabled>Unexecuted</option>
+
+                                                        @foreach (var statusOption in statusOptions)
+                                                        {
+                                                            if (statusOption.is_active == true && statusOption.label != "Unexecuted")
+                                                            {
+                                                                <option value="@statusOption.value">
+                                                                    @statusOption.label
+                                                                </option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <img class="test-run-chevron-down-2" src="/images/chevron-down-3.svg" alt="Dropdown Icon">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- The Modal for Defect -->
+        <div class="modal-overlay" id="defectModal">
+            <div class="link-defect-popup">
+                <div class="content-wrapper">
+                    <div class="modal-frame">
+                        <div class="modal-supporting-text-wrapper">
+                            <img class="defect-modal-search" src="/images/search-1.svg">
+                            <input class="modal-supporting-text" id="searchInput" placeholder="Enter Defect ID/Summary" style="width: 100%;" />
+                        </div>
+                        <button class="modal-button" id="modalDefectSearch"><div class="modal-search">SEARCH</div></button>
+                    </div>
+                    <span class="result-message" id="error-text"></span>
+                </div>
+                <div class="modal-div" id="modalBody">
+                    <div class="modal-frame-1 header-row">
+                        <div class="modal-header"><div class="modal-text-wrapper">ID</div></div>
+                        <div class="modal-header"><div class="modal-text-wrapper">Summary</div></div>
+                        <div class="modal-header"><div class="modal-text-wrapper">Status</div></div>
+                        <div class="modal-header"><div class="modal-text-wrapper">Action</div></div>
+                    </div>
+                </div>
+
+                <div class="modal-frame-6">
+                    <button class="modal-button-2" id="btnNewDefect"><div class="modal-text-wrapper-5">NEW</div></button>
+                    <button class="modal-button-2" id="closeModalButton"><div class="modal-text-wrapper-5">CLOSE</div></button>
+                </div>
+            </div>
+        </div>
+
+        //defect modal for linking
+
+        <div class="defect-modal-overlay" id="linkDefectModal">
+            <div class="defect-modal-link-defect-search">
+                <div class="content-wrapper">
+                    <div class="defect-modal-frame">
+                        <div class="defect-modal-div">
+                            <div class="defect-modal-supporting-text-wrapper">
+                                <img class="defect-modal-search" src="/images/search-1.svg">
+                                <input type="text" class="defect-modal-supporting-text" id="searchInputDefectModal" placeholder="Enter Defect ID/Summary">
+                            </div>
+                            <button class="defect-modal-button" id="searchDefectButton">
+                                <div class="defect-modal-search">SEARCH</div>
+                            </button>
+                        </div>
+                    </div>
+                    <span class="result-message" id="error-text-2"></span>
+                </div>
+                <header class="defect-modal-header">
+                    <div class="defect-modal-text-wrapper">Search Results</div>
+                </header>
+                <div class="defect-modal-frame-2">
+                    <div class="defect-modal-frame-3" id="modalDefectBody">
+                        <div class="defect-modal-header-2">
+                            @* <div class="defect-modal-header-cell">
+                                    <input type="checkbox" class="modal-header-checkbox" id="headerCheckbox" />
+
+                                </div> *@
+                            <div class="defect-modal-header-cell defect-id">
+                                <div class="defect-modal-text-wrapper-2">ID</div>
+                            </div>
+                            <div class="defect-modal-header-cell defect-summary">
+                                <div class="defect-modal-text-wrapper-2">Summary</div>
+                            </div>
+                            <div class="defect-modal-header-cell defect-status">
+                                <div class="defect-modal-text-wrapper-2">Status</div>
+                            </div>
+                        </div>
+
+                        @*row will render here*@
+                    </div>
+                </div>
+                <div class="defect-modal-frame-7">
+                    <button class="defect-modal-button-2" id="linkDefect">
+                        <div class="defect-modal-text-wrapper-5">LINK</div>
+                    </button>
+                    <button class="defect-modal-button-2" id="closeLinkDefectModal">
+                        <div class="defect-modal-text-wrapper-5">CANCEL</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="attachment-popup" class="attachment-popup" style="display:none;">
+            <div class="attachment-popup-content">
+                <div class="attachment-popup-header">
+                    @*<div class="attachment-header">Attachments</div>*@
+                    <button class="attachment-close-btn">✖</button>
+                </div>
+
+                <div class="attachment-header-list-item">
+                    <span class="attachment-header-file-name">File Name</span>
+                    <span class="attachment-action">Action</span>
+                </div>
+
+                <!-- File List -->
+                <div class="attachment-item-list" id="attachment-list">
+                    <!-- Files will be listed here -->
+                </div>
+
+                <div class="attachment-popup-footer">
+                    <!-- Drag and Drop Area -->
+                    <div id="attachment-drop-area-create" class="attachment-drop-area-create">
+                        <p>Drag & Drop files here or <button class="attachment-upload-btn" id="attachment-file-select-create"><i class="fa-solid fa-upload" style="color: #0378f5;"></i> UPLOAD</button></p>
+                        <input type="file" id="attachment-file-input-create" accept=".xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png,.pdf,.mp4" multiple hidden>
+                    </div>
+                    @*<button class="attachment-save-btn">SAVE</button>*@
+                </div>
+            </div>
+        </div>
+
+    }
+
+    @*  <%----------------------------------------%> *@
+
+    <!-- Confirmation Popup HTML -->
+
+    <div class="message-modal-overlay" id="confirmModal">
+        <div class="confirm-link-message-modal-popup">
+            <p class="confirm-link-message-modal-title">Confirmation</p>
+            <p class="confirm-link-message-modal-text-wrapper">Do you want to unlink the defect?</p>
+            <div class="button-container">
+                <button class="save-button" id="confirmYesButton"><div class="test-execution-label-3">YES</div></button>
+                <button class="confirm-no-button" id="confirmNoButton"><div class="test-execution-clear">NO</div></button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal structure-->
+    <div class="message-modal-overlay" id="myModal">
+        <div class="message-modal-popup">
+            <p class="message-modal-text-wrapper" id="modalMessage"></p>
+            <div class="message-modal-group">
+                <button class="message-modal-button" id="okButton"><div class="message-modal-div">OK</div></button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Loading animation -->
+    <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Hidden Popup Editor -->
+    <div id="popupEditor" class="popup-editor-container" style="display: none;">
+        <div class="popup-editor-header">
+            <button id="popupSaveBtn" class="popup-save-btn">
+                <i class="fa fa-check" aria-hidden="true"></i>
+            </button>
+            <button id="popupCloseBtn" class="popup-close-btn">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <textarea id="popupEditorTextarea" class="popup-editor-textarea"></textarea>
+    </div>
+
+
+
+    <script src="~/js/richTextEditor.js"></script>
+
+
+</body>
+
+
+<script>
+     sessionStorage.setItem('CurrentPageName', 'TestExecutionDetailsPage');
+    var executeUatCategoryFieldValues = '@Html.Raw(Json.Serialize(ViewBag.CategoryOptions))';
+    var parsedExecuteUatCategoryFieldValues = JSON.parse(executeUatCategoryFieldValues);
+    var businessCategory = parsedExecuteUatCategoryFieldValues.find(function (category) {
+        return category.label === "Business";
+    });
+</script>
+<script src="~/js/TestExecution.js"></script>

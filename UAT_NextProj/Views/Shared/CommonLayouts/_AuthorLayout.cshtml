@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UAT_NextProj</title>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <link href="~/css/AuthorUATTestCase/globals.css" rel="stylesheet" />
+    <link href="~/css/AuthorUATTestCase/style.css" rel="stylesheet" />
+    <link href="~/css/AuthorUATTestCase/styleguide.css" rel="stylesheet" />
+    @*<script src="https://cdn.ckeditor.com/ckeditor5/37.0.0/classic/ckeditor.js"></script>*@
+    @*<link href="https://cdn.ckeditor.com/ckeditor5/37.0.0/classic/ckeditor.css" rel="stylesheet">*@
+    @*<script src="https://cdn.ckeditor.com/4.25.0-lts/standard/ckeditor.js"></script>*@
+    <script src="~/tinymce/tinymce.min.js"
+            referrerpolicy="origin"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    @* <link href="~/css/TestExecution/Modal.css" rel="stylesheet" /> *@
+@*     <script src="~/js/Index.js"></script> *@
+    
+
+</head>
+<body>
+    <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    @{
+        var isAuthorActive = ViewData["ActiveTab"]?.ToString() == "AuthorTab"; // Active tab condition (can be passed from the controller)
+        var isExecuteActive = ViewData["ActiveTab"]?.ToString() == "ExecuteTab"; // Active tab condition (can be passed from the controller)
+        var isErrorPage = ViewData["IsErrorPage"]?.ToString() == "true";
+    }
+    
+@* <div class="requirements">
+    <div class="frame">
+        @await Component.InvokeAsync("Sidebar")
+        <div class="frame-4 content expanded" id="rightPanel">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync("Navbar")
+    </div>
+     
+</div> *@
+    <div class="requirements">
+        <div class="frame">
+@*             @if (isErrorPage)
+            {
+                <!-- Only render error frame -->
+                <div id="renderBody">
+                    @RenderBody()
+                </div>
+            }
+            else
+            { *@
+                <!-- Normal content layout -->
+                @if (isAuthorActive)
+                {
+                    @await Component.InvokeAsync("Sidebar")
+                    <div class="frame-4 content expanded" id="rightPanel">
+                        @RenderBody()
+                    </div>
+                }
+                else if (isExecuteActive)
+                {
+                    @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+                    
+
+                    @await Component.InvokeAsync("ExecuteTestCaseSidebar")
+        <div class="test-execution-frame-2" id="execute_rightPanel">
+            <link id="dynamicCss" href="~/css/TestExecution/RightPanel.css" rel="stylesheet" />
+            <div class="test-execution-frame-3">
+                <div class="test-execution-frame-4">
+                    <div class="test-execution-frame-5">
+                        @*<div class="test-execution-text-wrapper-2">Search Test Case/Test Run</div>*@
+                        <div class="search-box-container">
+                            <div class="test-execution-searchbox">
+                                <img class="test-execution-search" src="~/images/search-1.svg" />
+                                <div class="test-execution-div"><input id="searchInput" type="text" class="test-execution-text" placeholder="Search for test cases/test runs across all releases" style="width: 100%;border: none;outline: none;" /></div>
+                            </div>
+                            <div class="search-button-container">
+                                <button class="test-execution-button" id="searchButton"><div class="test-execution-label-3">SEARCH</div></button>
+                                <button class="test-execution-button-2" id="clearsearchButton"><div class="test-execution-clear">CLEAR</div></button>
+                            </div>
+                        </div>
+                        <span id="searchMessageLabel" class="test-execution-search-label"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="test-execution-frame-35" id="execute_testrun_details">
+                @RenderBody()
+            </div>
+
+        </div>
+                    <script>
+                        var nonQAUserId = '@Configuration["TestRunFields:NonQAUsersID"]';
+                    </script>
+                }
+@*             } *@
+
+            @await Component.InvokeAsync("Navbar")
+        </div>
+    </div>
+        
+        
+   
+    
+    
+    
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        window.env = '@Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")';
+            var currentPage = '@ViewData["ActiveTab"]';
+
+            if (currentPage == "ExecuteTab") {
+                sessionStorage.setItem('CurrentPageName', 'ExecuteTestCasesPage');
+            } else {
+                sessionStorage.setItem('CurrentPageName', 'AuthorTestCasesPage');
+            }
+        // sessionStorage.setItem('CurrentPageName', 'AuthorTestCasesPage');
+        $(document).ready(function () {
+            const dropbtn = $('.dropbtn');
+            const dropdownContent = $('.dropdown-content');
+
+            dropbtn.on('click', function (event) {
+                event.stopPropagation();
+                dropdownContent.toggleClass('show');
+            });
+
+            $(document).on('click', function () {
+                if (dropdownContent.hasClass('show')) {
+                    dropdownContent.removeClass('show');
+                }
+            });
+
+            
+            //remove any existing div element with class rectangle-4 and then append the element to the active tab
+            $('.rectangle-4').remove();
+            var rectangle = $('<div class="text-5 rectangle-4"></div>');
+            var authorTab = '@ViewData["ActiveTab"] == "AuthorTab"';
+            var executeTab = '@ViewData["ActiveTab"] == "ExecuteTab"';
+
+            if ("@ViewData["ActiveTab"]" == "AuthorTab") {
+                $('#author').closest('.text-and-badge').append(rectangle);
+            }
+            if ("@ViewData["ActiveTab"]" == "ExecuteTab") {
+                $('#execute').closest('.text-and-badge').append(rectangle);
+            }
+            // debugger;
+            // Append the new rectangle to the clicked tab's .text-and-badge
+            //$('.text-and-badge a#author').closest('.text-and-badge').append(rectangle);
+            rectangle.show();
+
+        });
+    </script>
+    @section Scripts {
+        <script>
+            initializeTooltips();
+        </script>
+    }
+    
+</body>
+</html>

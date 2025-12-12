@@ -1,0 +1,137 @@
+﻿<link href="~/css/AuthorUATTestCase/NavBar.css" rel="stylesheet" />
+@* <script src="~/js/Layout.js"></script> *@
+<div class="notification" id="notification"> </div>
+<div class="top-nav-bar">
+    <div class="header-4">
+        <ul class="navbar-nav ml-auto"></ul>
+        <button class="help-btn">Help?</button>
+        <div class="dropdown">
+            <div class="help-dropdown-item">ViewPdf</div>
+            <div class="help-dropdown-item">VideoTutorial</div>
+            <div class="help-dropdown-item"><a asp-controller="Content" asp-action="Resources" asp-area="" target="_blank">More Resources</a></div>
+            </div>
+            <img class="line" src="~/images/line-1.svg" />
+            <div class="frame-24">
+                <div class="menu-open">
+                    <div class="overlap">
+                        <div class="ellipse-2"></div>
+                        <div class="layer-x">
+                            <div class="overlap-group-2">
+                                <img class="vector" src="~/images/vector.svg" />
+                            <div class="JS" data-fullname="@ViewData["DisplayName"]">
+                                @{
+                                    var displayName = @ViewData["DisplayName"] as string;
+                                    if (!string.IsNullOrEmpty(displayName))
+                                    {
+                                        var words = displayName.Split(' ');
+                                        // Get the first letter from the first word and the first letter from the last word
+                                        var initials = words.FirstOrDefault()?.Substring(0, 1).ToUpper() +
+                                        words.LastOrDefault()?.Substring(0, 1).ToUpper();
+                                        @initials
+                                    }
+                                }
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @* <div class="text-wrapper-21">@ViewData["DisplayName"]</div> *@
+            <img class="vector-2" src="~/images/vector-79.svg" id="chevron-logout" />
+            </div>
+        <!-- Hidden dropdown for chevron -->
+        <div id="logoutDropdown" class="logout-dropdown-menu">
+            <a href="/Account/Logout" class="logout-dropdown-item">Logout</a>
+        </div>
+        <!-- Hidden dropdown for chevron -->
+        </div>
+        <div class="frame-25">
+            <div class="text-wrapper-22">TestNEXT </div>
+
+            @if (ViewBag.ProjectName != null)
+            {
+            <span id="projectDropdown" class="text-wrapper-22" data-project-id=@ViewBag.ProjectName.id data-project-pid=@ViewBag.ProjectName.pid class="text">
+                - @ViewBag.ProjectName.name
+                </span>
+
+            }
+            else 
+            {
+                <span id="navProjectDropdown" class="text-wrapper-22"></span>
+            }
+        </div>
+        <div class="rectangle-2"></div>
+        <div class="rectangle-wrapper">
+            <img class="rectangle-3" src="~/images/rectangle-3.png" />
+        </div>
+    </div>
+
+    <div class="card-header-wrapper">
+        <div class="card-header">
+            <div class="content-3">
+                <div class="text-and-supporting">
+                <div class="text-and-badge">
+                    <a id="author" @*asp-controller="AuthorUAT" asp-action="Index"*@ class="text-6" style="cursor:pointer;">AUTHOR TEST CASES</a>
+                   @*  dynamically rectangle-4 div here *@
+                    </div>
+                </div>
+                <div class="text-and-supporting">
+                    <div class="text-and-badge">
+                    <a id="execute" class="text-6" style="cursor:pointer;">EXECUTE TEST CASES</a>
+                    @*  dynamically rectangle-4 div here *@
+                    @*<a id="execute" class="text-6">EXECUTE TEST CASES</a>*@
+                    </div>
+                </div>
+            </div>
+            <img class="divider" src="~/images/divider.svg" />
+        </div>
+       
+
+
+    </div>
+<!-- Loading animation -->
+<script>
+       // Wait for the document to be ready
+    function initializeTooltips() {
+         // Select all elements with the class 'JS'
+         const elements = document.querySelectorAll('.JS');
+
+         elements.forEach(function (element) {
+             // Create a tooltip element
+             const tooltip = document.createElement('div');
+             tooltip.classList.add('tooltip');
+             element.appendChild(tooltip);
+
+             // On mouse hover, show the tooltip
+             element.addEventListener('mouseenter', function () {
+                 tooltip.textContent = element.getAttribute('data-fullname');
+                 tooltip.style.visibility = 'visible';
+                 tooltip.style.opacity = 1; // For fade-in effect
+
+                 // Calculate the width of the tooltip and the available space
+                 const tooltipWidth = tooltip.offsetWidth;
+                 const elementRect = element.getBoundingClientRect();
+                 const screenWidth = window.innerWidth;
+
+                 // Check if the tooltip overflows the right edge of the screen
+                 if (elementRect.right + tooltipWidth > screenWidth) {
+                     // Reposition the tooltip to the left of the element
+                     tooltip.style.left = 'unset';
+                     tooltip.style.right = '0';  // Align the tooltip to the right of the element
+                     tooltip.style.transform = 'translateX(0)';  // Remove the centering
+                 } else {
+                     // Default positioning (centered below the element)
+                     tooltip.style.left = '50%';
+                     tooltip.style.right = 'unset';
+                     tooltip.style.transform = 'translateX(-50%)';
+                 }
+             });
+
+             // On mouse leave, hide the tooltip
+             element.addEventListener('mouseleave', function () {
+                 tooltip.style.visibility = 'hidden';
+                 tooltip.style.opacity = 0; // For fade-out effect
+             });
+         });
+    }
+    initializeTooltips();
+</script>

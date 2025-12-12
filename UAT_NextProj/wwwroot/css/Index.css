@@ -1,0 +1,679 @@
+﻿body,html{
+    height:100%;
+}
+
+#sidebar {
+    position: absolute;
+    left: 0;
+    height: calc(100% - 50px);
+    width: 380px;
+    background-color: #e7f7f5;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    overflow-y: auto;
+    border-radius: 2px;
+    font-size: small;
+    float: left;
+    transition: transform 0.3s ease, width 0.3s ease;
+    /* z-index: 1;*/
+    margin-top: 90px;
+}
+
+    /* Collapsed sidebar */
+    #sidebar.expanded {
+        transform: translateX(0);
+        width: 380px;
+    }
+
+    #sidebar.collapsed {
+        transform: translateX(-100%);
+        width: auto;
+    }
+
+.content.expanded {
+    margin-left: 200px;
+}
+.content.collapsed {
+    margin-left: -13%;
+    
+}
+
+#renderTestCase {
+    margin-left: 13%;
+}
+
+.collapse-button {
+    position: fixed;
+    top: 10px; /* Position 10px from the top */
+    right: 10px; /* Position 10px from the right */
+    width: 20px; /* Adjust based on your image size */
+    height: 20px; /* Adjust based on your image size */
+    cursor: pointer;
+    z-index: 1000; /* Ensure it stays on top */
+    background-size: contain;
+    background-repeat: no-repeat;
+    transition: transform 0.3s ease;
+    /* background-color: #e7f7f5;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+    transition: left 0.3s ease, background-color 0.3s ease;*/
+}
+
+    .collapse-button.expanded {
+        background-image: url('collapse-sidebar.256x256.png'); /* Replace with your expand image path */
+        transform: rotate(0deg);
+    }
+
+    .collapse-button.collapsed {
+        background-image: url('collapse-sidebar.256x256.png'); /* Replace with your collapse image path */
+        transform: rotate(180deg); /* Rotate icon when collapsed */
+    }
+
+    .collapse-button:hover {
+        background-color: #d6ecec;
+    }
+
+
+
+#search-bar {
+    width: 100%;
+    margin-bottom: 20px;
+    border: #fff;
+    padding: 1.8px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: lighter;
+}
+
+
+
+#search-button {
+    margin-right: 10px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    background-color: #fff;
+    border: none;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+
+
+
+
+#search-container {
+    display: flex;
+    align-items: center;
+    border: none;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+label {
+    color: rgb(67, 66, 66);
+    margin-top: 20px;
+    font-weight: bold;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+.field {
+    background-color: #ffffff;
+    margin-left: 20px;
+    font-weight: lighter;
+    color: rgb(96, 96, 95);
+    border: none;
+    margin-bottom: 10px;
+    padding: 5px;
+    width: 70%;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+.field1 {
+    background-color: #ffffff;
+    margin-left: 17px;
+    font-weight: lighter;
+    color: rgb(96, 96, 95);
+    border: none;
+    margin-bottom: 10px;
+    padding: 5px;
+    width: 70%;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+.field2, .cycle-list {
+    background-color: #ffffff;
+    margin-left: 54px;
+    font-weight: lighter;
+    color: rgb(96, 96, 95);
+    border: none;
+    margin-bottom: 10px;
+    padding: 5px;
+    width: 71%;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+.StatusDropdown {
+    background-color: #ffffff;
+    margin-left: 4px;
+    font-weight: lighter;
+    color: rgb(96, 96, 95);
+    border: none;
+    margin-bottom: 10px;
+    padding: 5px;
+    width: 71%;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+.report-icon {
+    background-image: url('reportImage_small.png');
+    /* You may need to adjust background size, position, etc. to fit your design */
+    /* Example adjustments: */
+
+    background-size: contain; /* Adjust the size of the background image */
+
+    background-repeat: no-repeat;
+    margin-right: 10px;
+    margin-left: 20px;
+    padding-left: 20px;
+}
+
+table {
+    
+   margin-right: 20px;
+    width: 100%;
+    margin-bottom: 20px;
+    border-collapse: collapse;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    /*font-weight: lighter;*/
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+
+
+th,
+td {
+    padding: 6px;
+    text-align: left;
+    border-bottom: 1px solid #abcdce;
+    font-size: small;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    /* border: 1px solid #abcdce; */
+}
+
+
+
+th {
+    background-color: #e7f7f5;
+   /* color: #656161;
+    font-weight: 500;*/
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+#content {
+    /* flex-grow: 1; 
+
+            padding: 0px; 
+
+            transition: margin-left 0.3s; 
+
+            z-index: 1; 
+
+            margin-left: 401px; 
+
+            background-color: #ffffff; 
+
+            height: auto; */
+
+    flex: 1;
+    padding: 30px;
+    /*margin-left: 363px;*/
+    font-size: medium;
+    border: none;
+    border-radius: 2px;
+    box-shadow: #697072;
+    box-sizing: border-box;
+    height: 95vh;
+    overflow-y: auto;
+    padding-bottom: 50px;
+    transition: margin-left 0.3s ease;
+    margin-top:90px;
+}
+
+
+
+
+
+
+
+#project {
+    font-size: small;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+.radio-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    margin-left: 30px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+    .radio-container label {
+        margin-right: 20px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: normal;
+        font-size: small;
+        margin-bottom: 10px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+    }
+
+
+
+    .radio-container input[type="radio"] {
+        margin-right: 8px;
+    }
+
+
+
+#searchContainer {
+    display: flex;
+    align-items: center;
+    margin-left: 80px;
+    margin-top: 10px; /* Add margin-top to lower the search elements */
+    /*border: 1px solid #ccc;*/ /* Add light color border */
+    /*border-radius: 5px;*/ /* Add border radius for a softer look */
+    /*padding: 5px;*/ /* Add padding for better appearance */
+
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+#searchInput,
+#statusDropdown {
+    margin-right: 10px;
+    margin-top: 10px;
+    border: 1px solid #ccc; /* Add light color border */
+
+    padding: 5px; /* Add padding for better appearance */
+
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+#searchButton {
+    width: 190px;
+    margin-left: 50px;
+    background-color: #6ca0dd; /* Make button color deeper */
+
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+    #searchButton:hover {
+        background-color: #4f7cbf; /* Darken button color on hover */
+    }
+
+
+
+#clearsearchButton {
+    width: 220px;
+    margin-left: 20px;
+    margin-right: 50;
+    background-color: #6ca0dd; /* Make button color deeper */
+
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+    #clearsearchButton:hover {
+        background-color: #4f7cbf; /* Darken button color on hover */
+    }
+
+
+
+
+
+
+
+
+
+.btn {
+    background-color: #dadbda;
+    color: rgb(113, 110, 110);
+    border: none;
+    padding: 5px 10px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 5px;
+    width: 100px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 600;
+}
+
+
+
+    .btn:hover {
+        background-color: rgb(113, 110, 110);
+        color: #dadbda;
+    }
+
+
+
+.btn1 {
+    background-color: #1a638a;
+    color: rgb(255, 252, 252);
+    border: none;
+    padding: 5px 8px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 5px;
+    width: 60px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 600;
+    text-align: center;
+}
+
+
+
+    .btn1:hover {
+        background-color: #fefbfb;
+        color: #0d1e41;
+    }
+
+
+th:nth-child(1) {
+    width: 70px; /* Specify the width for the first column */
+}
+
+
+
+th:nth-child(2) {
+    width: 75px; /* Specify the width for the second column */
+}
+
+
+
+th:nth-child(3) {
+    width: 300px; /* Specify the width for the first column */
+}
+
+
+
+th:nth-child(4) {
+    width: 250px; /* Specify the width for the second column */
+}
+
+
+
+th:nth-child(5) {
+    width: 90px; /* Specify the width for the first column */
+}
+
+
+
+th:nth-child(6) {
+    width: 90px; /* Specify the width for the second column */
+}
+
+
+
+th:nth-child(7) {
+    width: 110px; /* Specify the width for the first column */
+}
+
+
+
+th:nth-child(8) {
+    width: 110px; /* Specify the width for the first column */
+}
+
+
+
+th:nth-child(9) {
+    width: 60px; /* Specify the width for the first column */
+}
+
+
+.hidden {
+    display: none;
+}
+
+/* Pagination Links */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.page-link {
+    padding: 5px;
+    margin: 0 5px;
+    text-decoration: none;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+    .page-link:hover {
+        background-color: #0b7ea7;
+        color: #ffffff;
+    }
+
+    .page-link.active {
+        background-color: #007bff;
+        color: white;
+        pointer-events: none;
+    }
+
+    /* Disabled State */
+    .page-link.disabled {
+        color: #6c757d;
+        pointer-events: none;
+        border-color: #dee2e6;
+    }
+
+/* Positioning below content */
+#paginationContainer {
+    bottom: 10px; /* Distance from the bottom of the viewport */
+    left: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100; /* Ensures it appears above other content */
+    background-color: #fff; /* Optional: background color to match page */
+}
+
+
+/* Modal Styles */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    background-color: rgba(0, 0, 0, 0); /* Semi-transparent background */
+}
+
+.modal-content {
+    background-color: #fefefe;
+    border: 1px solid #888;
+    border-radius: 10px; /* Rounded corners */
+    width: 30%; /* Adjust the width as needed (reduced from 40%) */
+    margin: auto; /* Center the modal horizontally */
+    margin-top: 20vh; /* Center the modal vertically */
+    padding: 10px; /* Adjust padding to reduce size */
+    text-align: center; /* Center the text */
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-size: 0.9em; /* Reduce text size */
+}
+
+    .modal-content p {
+        font-weight: bold; /* Make the message bold */
+    }
+
+.modal-footer {
+    margin-top: 10px;
+    text-align: center;
+}
+
+    .modal-footer button {
+        background-color: #2b60e6; /* Light blue background color */
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 14px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+        .modal-footer button:hover {
+            background-color: #142b91; /* Darker blue on hover */
+        }
+
+/* Loading spinner styles */
+.loading-spinner {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 1000; /* Sit on top */
+    top: 50%;
+    left: 60%;
+    transform: translate(-50%, -50%);
+}
+
+.spinner {
+    border: 8px solid rgba(243, 243, 243, 0.3); /* Semi-transparent background border */
+    border-top: 8px solid #3498db; /* Solid top border for the spinning effect */
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add a subtle shadow for depth */
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Custom dropdown container */
+#modal-dropdown-container {
+    display: none;
+    position: absolute;
+    background-color: #f0f8ff; /* Light blue */
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    z-index: 1000;
+}
+
+/* Custom dropdown */
+.custom-dropdown {
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    padding: 5px;
+    margin-bottom: 10px;
+}
+
+/* Action buttons */
+.action-buttons {
+    display: flex;
+    margin-top: 10px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+button.save-button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 10px;
+    margin-left: 70px;
+}
+
+button.close-button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 10px;
+    margin-left: 10px;
+}
+
+button.save-button {
+    background-color: #007bff;
+    color: white;
+}
+
+button.close-button {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Pencil icon styles */
+.edit-icon {
+    color: blue; /* Blue pencil icon */
+    cursor: pointer;
+}
+

@@ -1,0 +1,832 @@
+﻿.requirements {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff;
+    overflow: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #888 #f1f1f1; /* Thumb color and track color */
+}
+.test-execution-frame-2 {
+    width: calc(100% - 350px);
+    height: calc(100vh - 65px);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--variable-collection-xs);
+    padding: var(--variable-collection-xs);
+    position: relative;
+    flex: 1;
+    flex-grow: 1;
+    scrollbar-width: thin;
+    scrollbar-color: auto;
+}
+
+.requirements .card-header-wrapper {
+    /*visibility: hidden;*/
+    /*height: 23px;
+    display: flex;*/
+    /*            width: calc(100% - 350px);*/
+    /*flex-direction: column;*/
+    /* width: 1111px; */
+    /*width: 100% !important;
+    align-items: flex-start;
+    justify-content: center;
+    position: fixed;
+    top: 38px;
+    left: 0px;
+    right: 0;*/
+    height: 23px;
+    display: flex;
+    width: calc(100% - 350px);
+    flex-direction: column;
+    /* width: 1111px; */
+    align-items: flex-start;
+    justify-content: center;
+    position: fixed;
+    /*top: 38px;*/
+    /* left: 136px; */
+    right: 0;
+
+}
+
+.requirements .divider {
+    position: relative;
+    /* align-self: stretch; */
+    /* width: 100%; */
+    height: 1px;
+    /* z-index: -1; */
+}
+
+
+    .requirements .defect-frame {
+        display: flex;
+        height: calc(100vh - 39px);
+        width: 100%;
+        align-items: flex-start;
+        position: absolute;
+/*        top: 38px;*/
+        left: 0;
+/*        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: auto;*/
+        /*position: absolute;
+        width: 100%*/
+       
+    }
+
+    .requirements .defect-div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--variable-collection-XS);
+        padding: 0px var(--variable-collection-XS) 0px var(--variable-collection-XS);
+        position: relative;
+        flex: 1;
+        flex-grow: 1;
+    }
+
+    .requirements .defect-breadcrumbs {
+        display: flex;
+        /* align-items: center; */
+        gap: 10px;
+        /* padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s); */
+        padding: 7px 16px 8px 16px;
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        flex: 0 0 auto;
+        border-bottom-width: 1px;
+        border-bottom-style: solid;
+        border-color: var(--variable-collection-light-gray);
+    }
+
+    .requirements .defect-text {
+        width: fit-content;
+        font-weight: 400;
+        color: var(--variable-collection-color);
+        font-size: 12px;
+        white-space: nowrap;
+        position: relative;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        letter-spacing: 0;
+        line-height: 24px;
+    }
+
+    .requirements .defect-img {
+        position: relative;
+        width: 20px;
+        height: 20px;
+    }
+
+    .requirements .defect-text-wrapper {
+        width: fit-content;
+        font-weight: 600;
+        color: var(--variable-collection-color);
+        font-size: 12px;
+        white-space: nowrap;
+        position: relative;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        letter-spacing: 0;
+        line-height: 24px;
+    }
+
+    .requirements .defect-run-cases {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--variable-collection-s);
+        padding: 0px 16px 5px 16px;
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        /*        height: calc(100vh - 135px);*/
+        height: auto;
+        flex: 0 0 auto;
+        background-color: #ffffff;
+        border-bottom-width: 1px;
+        border-bottom-style: solid;
+        border-color: var(--variable-collection-light-gray);
+    }
+
+    .requirements .defect-frame-2 {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--variable-collection-s);
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .requirements .defect-description {
+        display: flex;
+        flex-direction: column;
+        height: 101px;
+        align-items: flex-start;
+        gap: var(--variable-collection-XS);
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .requirements .defect-description-1 {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        align-items: flex-start;
+        gap: var(--variable-collection-XS);
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .requirements .defect-p {
+        align-self: stretch;
+        font-weight: 500;
+        color: transparent;
+        font-size: 11px;
+        position: relative;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        letter-spacing: 0;
+        line-height: 24px;
+    }
+
+    .requirements .defect-span {
+        color: #0f1728;
+    }
+
+    .requirements .defect-text-wrapper-2 {
+        color: #ff1f25;
+    }
+
+    .requirements .defect-prototype {
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        height: 70px;
+        background-color: var(--variable-collection-white);
+        border-radius: 3px;
+        border: 1px solid;
+        border-color: var(--variable-collection-light-gray);
+        overflow-y: scroll;
+        resize: none;
+        outline: none;
+    }
+
+    .requirements .defect-frame-3 {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .requirements .defect-frame-4 {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        position: relative;
+        flex: 1;
+        flex-grow: 1;
+    }
+
+    .requirements .defect-form-text-field {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+/*        justify-content: center;*/
+        gap: var(--variable-collection-XS);
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        flex: 1;
+    }
+
+    .requirements .defect-header {
+        display: inline-flex;
+        align-items: flex-start;
+        position: relative;
+        flex: 0 0 auto;
+    }
+
+    .requirements .defect-text-wrapper-3 {
+        position: relative;
+        width: fit-content;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-text-heading);
+        font-size: 11px;
+        letter-spacing: 0;
+        line-height: 24px;
+        white-space: nowrap;
+    }
+
+    .requirements .defect-input {
+        display: flex;
+        height: 30px;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 5px 5px 14px;
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        background-color: var(--color-tokens-neutral-white);
+        border-radius: 3px;
+        overflow: hidden;
+        border: 0.75px solid;
+        border-color: var(--variable-collection-light-gray);
+    }
+
+    .requirements .defect-content {
+        display: flex;
+        flex-direction: column;
+        /*        align-items: center;
+        gap: 8px;*/
+        position: relative;
+        flex: 1;
+        /*        flex-grow: 1;*/
+    }
+
+.requirements .defect-text-2 {
+    position: relative;
+    margin-top: -1px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    color: #667084;
+    font-size: 11px;
+    letter-spacing: 0;
+    line-height: 20px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+    .requirements .defect-chevron-down {
+        position: absolute;
+        right: 10px;
+        width: 14px;
+        height: 14px;
+        pointer-events: none;
+    }
+
+    .requirements .defect-text-wrapper-4 {
+        position: relative;
+        width: 70px;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-text-heading);
+        font-size: 11px;
+        letter-spacing: 0;
+        line-height: 24px;
+    }
+
+    .requirements .defect-text-3 {
+        position: relative;
+        width: fit-content;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        color: #667084;
+        font-size: 11px;
+        letter-spacing: 0;
+        line-height: 20px;
+        white-space: nowrap;
+        background: transparent;
+        border: none;
+        padding: 0;
+    }
+
+    .requirements .defect-input-2 {
+        display: flex;
+        /*        width: 1370px;*/
+        width: 100%;
+        height: 90px;
+/*        align-items: center;*/
+        gap: 8px;
+        padding: 5px 5px 5px 14px;
+        position: relative;
+        background-color: var(--color-tokens-neutral-white);
+        border-radius: 3px;
+        overflow: hidden;
+        border: 0.75px dashed;
+        border-color: var(--variable-collection-light-gray);
+    }
+
+    .requirements .defect-button {
+        all: unset;
+        box-sizing: border-box;
+        display: inline-flex;
+        height: 28px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        flex: 0 0 auto;
+        background-color: var(--color-tokens-neutral-white-duplicate);
+        border-radius: 2px;
+        overflow: hidden;
+        border: 1px solid;
+        border-color: var(--color-tokens-functional-primary-normal);
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+        .requirements .defect-button:hover {
+            border-color: gray;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+.defect-disable {
+    border-color: #729289e0 !important;
+    color: #8795b1 !important;
+}
+
+    .requirements .defect-browse-file {
+        position: relative;
+        width: fit-content;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-functional-primary-normal);
+        font-size: 11px;
+        text-align: right;
+        letter-spacing: 0.28px;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+    }
+
+    .requirements .defect-text-4 {
+        align-self: stretch;
+        font-weight: 500;
+        color: var(--gray-900);
+        font-size: 11px;
+        position: relative;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        letter-spacing: 0;
+        line-height: 24px;
+    }
+
+    .requirements .defect-div-wrapper {
+        display: flex;
+        height: 170px;
+        align-items: flex-start;
+        gap: 10px;
+/*        padding: var(--variable-collection-XS);*/
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        background-color: var(--variable-collection-white);
+        border-radius: 3px;
+        border: 1px solid;
+        border-color: var(--variable-collection-light-gray);
+        /*        overflow-y: scroll;*/
+    }
+
+    .requirements .defect-text-wrapper-5 {
+        position: relative;
+        flex: 1;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        color: var(--variable-collection-text-normal);
+        font-size: 11px;
+        letter-spacing: 0;
+        line-height: 20px;
+        resize: none;
+        outline: none;
+        border: none;
+        height: 100%;
+        padding: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: auto;
+    }
+
+    .requirements .defect-frame-5 {
+        display: flex;
+        width: 100%;
+        height: 35px;
+/*        align-items: center;*/
+        justify-content: flex-end;
+        margin-left: auto;
+        gap: 16px;
+        position: relative;
+    }
+
+    .requirements .defect-button-2 {
+        all: unset;
+        box-sizing: border-box;
+        background-color: #ffb700;
+        display: flex;
+        width: 80px;
+        height: 28px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        border-radius: 3px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+        .requirements .defect-button-2:hover {
+            opacity: 0.8; /* Reduce opacity on hover */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+    .requirements .defect-link {
+        position: relative;
+        width: fit-content;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-text-button);
+        font-size: 10px;
+        text-align: center;
+        letter-spacing: 0.28px;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+    }
+
+    .requirements .defect-button-3 {
+        all: unset;
+        box-sizing: border-box;
+        background-color: var(--color-tokens-neutral-white-duplicate);
+        border: 1px solid;
+        border-color: var(--color-tokens-functional-primary-normal);
+        display: flex;
+        width: 80px;
+        height: 28px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        border-radius: 3px;
+        overflow: hidden;
+        cursor: pointer; /* Pointer cursor */
+        transition: 0.3s ease;
+    }
+
+        .requirements .defect-button-3:hover {
+            border-color: gray;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+    .requirements .defect-close {
+        position: relative;
+        width: fit-content;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-functional-primary-normal);
+        font-size: 10px;
+        text-align: center;
+        letter-spacing: 0.28px;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+    }
+
+.select-dropdown {
+    width: 100% !important;
+    background-color: transparent;
+    color: #667084;
+    font-size: 11px;
+    border: none;
+    outline: none;
+    padding: 0; /* Padding for the entire select */
+    padding-left: 5px; /* This adds padding to the left of the options */
+    appearance: none;
+    cursor: pointer;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    padding-right: 16px !important;
+}
+
+.selected-text {
+    display: none; /* Initially hidden */
+    font-size: 14px;
+    margin-top: 20px; /* Space between the dropdowns and the selected text */
+    font-weight: bold;
+    display: none; /* Initially hidden */
+    position: absolute; /* Position relative to the dropdown */
+    z-index: 10000;
+    padding: 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    text-align: left;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: normal;
+/*    height: 25px;*/
+    background-color: #ece1e1;
+    color: #717171;
+}
+
+/* Position the selected-text below the dropdown */
+.select-dropdown:hover + .selected-text,
+.select-dropdown:focus + .selected-text,
+.select-dropdown:active + .selected-text {
+    display: block; /* Make the selected text visible */
+}
+
+.message-modal-overlay {
+    display: none; /* Hide modal by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    overflow: auto;
+}
+
+.message-modal-popup {
+    margin: 15% 38%;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 46px 80px;
+    position: relative;
+    background-color: #ffffff;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+    .message-modal-popup .message-modal-text-wrapper {
+        position: relative;
+        width: fit-content;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        color: var(--variable-collection-text-normal);
+        font-size: 16px;
+        letter-spacing: 0;
+        line-height: 20px;
+        white-space: nowrap;
+    }
+
+    .message-modal-popup .message-modal-group {
+        position: relative;
+        width: 80px;
+        height: 30px;
+    }
+
+    .message-modal-popup .message-modal-button {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        width: 80px;
+        height: 30px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        background-color: #ffb700;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .message-modal-popup .message-modal-div {
+        position: relative;
+        width: fit-content;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-text-button);
+        font-size: 10px;
+        text-align: center;
+        letter-spacing: 0.28px;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+    }
+
+/*#drop-area {
+    border: 2px dashed #ccc;
+    border-radius: 3px;
+    padding: 20px;
+    text-align: center;
+}*/
+
+#drop-area.highlight {
+    border: 2px dashed #ccc;
+    border-radius: 3px;
+    padding: 20px;
+    text-align: center;
+    border-color: #666;
+}
+
+.defect-remove-button {
+    /*    display: none;*/
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.defect-remove-symbol {
+    color: red;
+    font-size: 11px;
+    padding: 1px;
+}
+
+.requirements .defect-frame-6 {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    align-items: flex-start;
+    gap: 8px;
+    position: relative;
+    align-self: stretch;
+    flex: 1;
+    /*    
+    flex-grow: 1;*/
+}
+
+.requirements .defect-input-3 {
+    display: flex;
+    /*    width: 453px;*/
+    width: 100%;
+    height: 30px;
+    align-items: center;
+    /*    gap: 8px;*/
+    padding: 5px 5px 5px 14px;
+    position: relative;
+    background-color: var(--color-tokens-neutral-white);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 0.75px solid;
+    border-color: var(--variable-collection-light-gray);
+}
+/*.requirements .defect-form-text-field-2 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--variable-collection-XS);
+    position: relative;
+    align-self: stretch;
+    width: 100%;
+    flex: 0 0 auto;
+}*/
+
+.default-cursor {
+    cursor: default;
+    pointer-events: none;
+}
+
+#file-info {
+    width: 100%;
+    height: 60px;
+    overflow: hidden;
+    overflow-y: auto;
+    display: block;
+    scrollbar-width: thin;
+    scrollbar-color: #888 #f1f1f1; /* Thumb color and track color */
+    /*    align-items: center;*/
+    /*margin-top: 10px;*/ /* Already set inline, but can also be in CSS */
+}
+
+
+.file-entry, .new-file-entry {
+    display: flex;
+    max-width: 715px;
+}
+.file-container ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.file-item {
+    height: 30px;
+    width: 100%;
+    display: table;
+    margin: 0;
+}
+.file-container {
+    display: flex;
+    max-width: 715px;
+}
+
+    .file-container span {
+        display: inline-block;
+        width: 90%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .loading-spinner {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000; /* Sit on top */
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+.spinner {
+    border: 8px solid rgba(243, 243, 243, 0.3); /* Semi-transparent background border */
+    border-top: 8px solid #3498db; /* Solid top border for the spinning effect */
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add a subtle shadow for depth */
+}
+
+
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+/*#file-list {
+    list-style-type: none;*/ /* Removes bullet points */
+/*padding-left: 0;*/ /* Removes left padding */
+/*}
+
+    #file-list li {
+        margin-bottom: 5px;*/ /* Adds space between items */
+/*}*/

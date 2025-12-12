@@ -1,0 +1,22 @@
+
+  jobs:
+  - job: CopyAndPublishBicep
+    displayName: 'Copy and Publish Bice Artifact'
+        # Delete the entire Pipeline.Workspace directory before running a new job.
+    workspace:
+      clean: all
+
+    steps:
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: $(Build.SourcesDirectory)
+        Contents: |
+          **/pipelines/**
+        TargetFolder: $(Build.ArtifactStagingDirectory)
+      displayName: "Copy Bicep Files"
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath:  $(Build.ArtifactStagingDirectory)
+        artifact: drop
+      displayName: "Publish Bicep Artifact"

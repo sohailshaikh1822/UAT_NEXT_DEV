@@ -1,0 +1,73 @@
+parameters:
+  - name: resourceGroup
+    type: string
+  - name: location
+    type: string
+  - name: serviceConnection
+    type: string
+  - name: adoEnv
+    type: string
+  - name: appEnv
+    type: string
+  - name: appName
+    type: string
+
+
+
+  
+jobs:
+- deployment: bicepToAzure
+  displayName: 'Provision resources in Azure'
+  environment: ${{ parameters.adoEnv }}  
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - download: none
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            buildType: "current"
+            artifactName: "drop"
+            targetPath: "$(Build.ArtifactStagingDirectory)/drop"
+            itemPattern: "**"
+
+        - task: AzureResourceManagerTemplateDeployment@3
+          displayName: 'deploy bicep template'
+          name: DeployBicepCode
+          inputs:
+            connectedServiceName: ${{ parameters.serviceConnection }}
+            deploymentMode: 'Incremental'
+            location: ${{ parameters.location }}
+            resourceGroupName: ${{ parameters.resourceGroup }}
+            csmFile: $(Build.ArtifactStagingDirectory)/drop/pipelines/templates/main.bicep
+            csmParametersFile: $(Build.ArtifactStagingDirectory)/drop/pipelines/templates/parameters/main.${{ parameters.appEnv }}.json
+            deploymentName: '$(Build.BuildNumber)'
+            deploymentScope: 'Resource Group'
+
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            buildType: "current"
+            artifactName: "code"
+            targetPath: "$(Build.ArtifactStagingDirectory)/code"
+            itemPattern: "**"
+
+        - task: Bash@3
+          displayName: 'Output AzureWebApp parameters and variables'
+          inputs:
+            targetType: 'inline'
+            script: |
+              echo "AzureWebApp parameters:"
+              echo "azureSubscription: ${{ parameters.serviceConnection }}"
+              echo "appType: webAppLinux"
+              echo "appName: ${{ parameters.appName }}"
+              echo "package: $(Build.ArtifactStagingDirectory)/code/$(Build.BuildId).zip"
+              echo "resourceGroupName: ${{ parameters.resourceGroup }}"
+   
+        - task: AzureWebApp@1
+          inputs:
+            azureSubscription: ${{ parameters.serviceConnection }}
+            appType: 'webAppLinux'
+            appName: ${{ parameters.appName }}
+            package: '$(Build.ArtifactStagingDirectory)/code/$(Build.BuildId).zip'
+            resourceGroupName: ${{ parameters.resourceGroup }}
+            displayName: 'Deploy to Azure Web App'              

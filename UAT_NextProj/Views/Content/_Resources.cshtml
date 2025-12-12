@@ -1,0 +1,125 @@
+﻿<link href="~/css/AuthorUATTestCase/resources.css" rel="stylesheet" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAT Help</title>
+    <style>
+        .pdf-modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pdf-container {
+            width: 80%;
+            height: 80%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            text-align: center;
+            cursor: pointer;
+            z-index: 10000;
+        }
+
+            .close-button:hover {
+                background: darkred;
+            }
+
+        .pdf-embed {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>UATNext Quick Guide</h1>
+    </header>
+    <main>
+        <div class="uatHelp">
+            <section id="PdfsGuide">
+                <h2>PDFs Guide</h2>
+                <nav>
+                    <ul>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/Eb7aNASMdtBKuOkVE0SZQcQBp7F0eXAxi2eayTbFrm66uw?e=wUgC6g" target="_blank">Author TestCases Page</a></li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/Edp0xZJbDrpIpZuzIG0QSlUBPGWBKCq7Z-QDXL7_FuFDGQ?e=jihu4I" target="_blank">Author TestCase Details Page</a></li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/ERTt8OBdkVVJvBgiGzYCr_8BVxVkrBqkks_jWsbqz_EZjA?e=VRWvZb" target="_blank">Create Defect Page</a></li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/EQE8rcD9o1BJlLf7a_pIKo0BL3O21i7tkQmBxPER3F4RQw?e=g5dIps" target="_blank">Defect Details Page</a></li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/EWVCWz7IoT1Ov9j6PZTUL3oB5cC-JxXsJfLtEOOE-0Ybjw?e=m6M00p" target="_blank">Execute TestCases Page</a></li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/Ec_Bag9O5_FAiGCpdXHzrogBZc9VnUo5IcyQ4uTxTTV6Fw?e=IyaUwF" target="_blank">Test Execution Details Page</a></li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:b:/s/uatnextdev/EXWtmPigPV9MrZ7baDs-Af8Bw2BwYte-PZztbuQ2Ss99wg?e=vri066" target="_blank">Update Defect Page</a></li>
+                    </ul>
+                </nav>
+            </section>
+            <section id="VideoTutorials">
+                <h2>Video Tutorials</h2>
+                <nav>
+                    <ul>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EewA9KonbMhBmS_BcBb6hicBPw1WFdBqz_rY5ubWyXJblQ?e=8NEzAv" target="_blank">Author TestCases Video</a></</li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EZLYKZvWQS9Bihp7CdAVjaMBHoEnd7myimgLTxfq08tSmg?e=xllliS" target="_blank">Author TestCase Details Video</a></</li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EekmcFgpGtNMpkw-hzoW0XEB2wwkqGNCw-Wsg0DTm4snrw?e=965n3A" target="_blank">Create Defect Video</a></</li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EWY80C6T7vJIkvCjuQMZ32cBQSbtX0kqzeCi2Cg3lePZ6Q?e=eHudqj" target="_blank">Defect Details Video</a></</li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EWYJoUEr9QpGiekWQt4Hwc4BokvzqjykFuoI6a5y3nOcnw?e=SfRwIW" target="_blank">Execute TestCases Video</a></</li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EedH7_S1lOxPm38SAUAtq1QBjYBozsU3IBZQbvV8psRPog?e=RYvuYG" target="_blank">Test Execution Details Video</a></</li>
+                        <li><a href="https://pursuitsoftwarebiz.sharepoint.com/:v:/s/uatnextdev/EWY80C6T7vJIkvCjuQMZ32cBQSbtX0kqzeCi2Cg3lePZ6Q?e=vCQ0XJ" target="_blank">Update Defect Video</a></</li>
+                    </ul>
+                </nav>
+            </section>
+        </div>
+    </main>
+    <div class="pdf-modal" id="pdfModal">
+        <div class="pdf-container">
+            <button class="close-button" onclick="closePDF()">×</button>
+            <embed id="pdfEmbed" class="pdf-embed" src="" type="application/pdf">
+            </embed>
+        </div>
+    </div>
+
+    <script>
+        function openPDF(pdfUrl) {
+            // Show the modal
+            const modal = document.getElementById('pdfModal');
+            const embed = document.getElementById('pdfEmbed');
+
+            // Set the PDF URL to embed
+            embed.src = pdfUrl;
+
+            // Display the modal with the PDF
+            modal.style.display = 'flex';
+        }
+
+        function closePDF() {
+            // Hide the modal and stop the PDF from loading
+            const modal = document.getElementById('pdfModal');
+            const embed = document.getElementById('pdfEmbed');
+
+            modal.style.display = 'none';
+            embed.src = ''; // Reset the PDF source to stop it from loading
+        }
+    </script>
+</body>
+</html>

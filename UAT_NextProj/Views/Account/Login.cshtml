@@ -1,0 +1,15 @@
+﻿<link href="~/css/AuthorUATTestCase/globals.css" rel="stylesheet" />
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<div class="error-frame">
+<h2>@ViewData["Title"]</h2>
+
+<p>Click the button to login using Microsoft Account</p>
+
+<form method="get" action="/Account/LoginChallenge">
+    <button type="submit">Login with Microsoft</button>
+</form>
+</div>

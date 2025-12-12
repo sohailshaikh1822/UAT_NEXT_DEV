@@ -1,0 +1,64 @@
+parameters:
+  - name: codePath
+    type: string
+
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+
+
+jobs:
+  - job: 'BuildSolutions'
+    displayName: 'Build Solutions'
+        # Delete the entire Pipeline.Workspace directory before running a new job.
+    workspace:
+      clean: all
+  
+    steps: 
+    - task: NuGetToolInstaller@1
+      displayName: 'Get NuGet'
+
+    - task: NuGetCommand@2
+      inputs:
+        restoreSolution: '$(solution)'
+      displayName: 'Restore NuGet packages'  
+          
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '7.0.410' # This is the final version of Dotnet 7.x.x SDK
+        installationPath: $(Agent.ToolsDirectory)/dotnet
+      displayName: 'Get.NET SDK'  
+
+    - script: |
+        echo ##[section]Building the project
+        cd ${{ parameters.codePath }}
+        dotnet build --configuration $(buildConfiguration)
+      displayName: 'Build with .NET'
+
+    - script: |
+        echo ##[section]Running tests
+        cd ${{ parameters.codePath }}
+        dotnet test --configuration $(buildConfiguration) --no-build --collect:"XPlat Code Coverage"
+      displayName: 'Test with .NET'
+    
+    - script: |
+        echo ##[section]Publishing the project
+        cd ${{ parameters.codePath }}
+        dotnet publish -r linux-x64 --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish
+      displayName: 'Publish with .NET'
+
+    - task: ArchiveFiles@2
+      inputs:
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+        replaceExistingArchive: true
+      displayName: 'Archive files'
+    
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: '$(Build.ArtifactStagingDirectory)'
+        artifactName: 'code'
+      displayName: 'Publish Artifact'

@@ -1,0 +1,82 @@
+trigger:
+  branches:
+    include:
+      - feature*
+      - develop
+      - main
+  paths:
+    exclude:
+      - README.md
+
+variables:
+  location: 'eastus'
+  azureSubscription: 'uatnext-eas'
+  solution: '**/**/*.sln'
+  codePath: 'UAT_NextProj/'
+  buildPlatform: 'Any CPU'
+  buildConfiguration: 'Release'
+  adoEnvDev: 'dev'
+  adoEnvStg: 'tnext-stg'
+  adoEnvProd: 'prod'
+  appEnvDev: 'dev'
+  appEnvStg: 'stg' 
+  appEnvProd: 'prod'
+  isDevelop: $[startsWith(variables['Build.SourceBranch'], 'refs/heads/dev') ]
+  isFeature: $[startsWith(variables['Build.SourceBranch'], 'refs/heads/feature') ]
+  isMain: $[eq(variables['Build.SourceBranch'], 'refs/heads/main') ]
+  serviceConnectionDev: 'uatnext-mi'
+  serviceConnectionStg: 'uatnext-eas'
+  
+
+pool:
+  vmImage: windows-latest
+
+stages:
+
+- stage: BuildAndPublishCode
+  displayName: 'Stage: Build .NET Project and Publish Artifact'
+  jobs:
+  - template: jobs/buildAndPublishSolutions.yml
+    parameters:
+      codePath: $(codePath)
+      buildConfiguration: $(buildConfiguration)
+
+- stage: BuildAndPublishBicep
+  displayName: 'Stage: Copy Bicep files and Publish Artifact'
+  condition: succeeded('BuildAndPublishCode')
+  jobs:
+  - template: jobs/copyAndPublishBicep.yml
+
+- stage: dev
+  displayName: 'Stage: Deploy to dev'
+  variables:
+    - group: textnextazure-dev
+  # condition: and(succeeded('BuildAndPublishBicep'), or(eq(variables['isDevelop'], 'true'),eq(variables['isFeature'], 'true')))
+  condition: and(succeeded('BuildAndPublishBicep'), eq(variables['isDevelop'], 'true'))
+  jobs:
+  - template: jobs/deployBicepWithCode.yml
+    parameters:
+      adoEnv: $(adoEnvDev)
+      appEnv: $(appEnvDev)
+      appName: $(appName)
+      serviceConnection: $(serviceConnectionDev)
+      location: $(location)
+      resourceGroup: $(resourceGroup)
+    
+
+- stage: Stage
+  displayName: 'Stage: Deploy to stg'
+  dependsOn:
+    - dev
+  variables:
+    - group: tnext-stg
+  condition: and(succeeded('BuildAndPublishBicep'), eq(variables['isMain'], 'true'))
+  jobs:
+  - template: jobs/deployBicepWithCode.yml
+    parameters:
+      adoEnv: $(adoEnvStg)
+      appEnv: $(appEnvStg)
+      appName: $(appName)
+      serviceConnection: $(serviceConnectionStg)
+      location: $(location)
+      resourceGroup: $(resourceGroup)

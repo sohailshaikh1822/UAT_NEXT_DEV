@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UAT_NextProj</title>
+    <link href="~/css/TestExecution/Defect.css" rel="stylesheet" />
+    <link href="~/css/AuthorUATTestCase/NavBar.css" rel="stylesheet" />
+    <link href="~/css/AuthorUATTestCase/globals.css" rel="stylesheet" />
+    <link href="~/css/AuthorUATTestCase/styleguide.css" rel="stylesheet" />
+
+    <style>
+   
+    </style>
+</head>
+<body>
+    <!-- Loading animation -->
+    <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+    <div id="loading-spinner" style="display:none;"></div>
+    <!-- Second Navbar -->
+    <div class="requirements">
+        <main role="main">
+            @RenderBody()
+        </main>
+        @await Component.InvokeAsync("Navbar")
+  
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        $(document).ready(function () {
+            const dropbtn = $('.dropbtn');
+            const dropdownContent = $('.dropdown-content');
+
+            dropbtn.on('click', function (event) {
+                event.stopPropagation();
+                dropdownContent.toggleClass('show');
+            });
+
+            $(document).on('click', function () {
+                if (dropdownContent.hasClass('show')) {
+                    dropdownContent.removeClass('show');
+                }
+            });
+        });
+    </script>
+
+
+</body>
+</html>

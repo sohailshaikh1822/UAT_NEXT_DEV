@@ -1,0 +1,140 @@
+﻿
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link href="~/css/AuthorUATTestCase/Sidebar.css" rel="stylesheet" />
+<script defer src="~/js/Sessions.js"></script>
+<script defer src="~/js/AuthorUATTestCases.js"></script>
+<div class="module-selection" id="sidebar">
+    <div class="modals">
+        <!-- One div to show the selected text from any dropdown -->
+        <div class="selected-text"></div>
+        <div class="menu">
+            <div class="content"></div>
+            <img class="menu-open" src="~/images/menu-open-1.svg" onclick="toggleSidebar()" alt="Close Sidebar" />
+        </div>
+        <div class="input-with-label-wrapper" id="project" style="display:none">
+            <div class="input-with-label">
+                <p class="label">
+                    <span for="project" class="text-wrapper">Project </span>
+                </p>
+                <div class="input">
+                    <div class="div-wrapper">
+                        <span id="projectDropdown" class="text"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-with-label-wrapper" id="project">
+            <div class="input-with-label">
+                <span for="project" class="div">Epic</span>
+                <div class="input">
+                    <div class="div-wrapper">
+                        <select class="text select-dropdown" id="epicDropdown">
+                            <option selected id="0">Please Select</option>
+                        </select>
+                    </div>
+                    <img class="img" src="~/images/chevron-down-3.svg" />
+                </div>
+            </div>
+        </div>
+
+        <div class="input-with-label-wrapper" id="project">
+            <div class="input-with-label">
+                <span for="project" class="div">Feature</span>
+                <div class="input">
+                    <div class="div-wrapper">
+                        <select class="text select-dropdown" id="featureDropdown">
+                            <option selected>Please Select</option>
+                        </select>
+                    </div>
+                    <img class="img" src="~/images/chevron-down-3.svg" />
+                </div>
+            </div>
+        </div>
+
+        <div class="input-with-label-wrapper" id="project">
+            <div class="input-with-label">
+                <span for="project" class="div">Team</span>
+                <div class="input">
+                    <div class="div-wrapper">
+                        <select class="text select-dropdown" id="teamDropdown">
+                            <option selected value="0">Please Select</option>
+                        </select>
+                    </div>
+                    <img class="img" src="~/images/chevron-down-3.svg" />
+                </div>
+            </div>
+        </div>
+
+        <div class="seperator">
+            <div class="label-wrapper"><div class="label-2">Or</div></div>
+        </div>
+        <div class="input-with-label-wrapper">
+            <div class="input-with-label">
+                <div class="input-2">
+                    <input id="searchInput" class="content-2" placeholder="Search Requirements by PID/ADO ID/Title" type="search" />
+                    <i class="fas fa-search search-icon" style="font-size:10px; color: Dodgerblue; cursor:pointer;"></i>
+                </div>
+            </div>
+            <div id="error-message" class="sidebar-error-message">Please enter a valid search input.</div>
+
+            @*<a class="search-icon" id="search-icon">*@
+
+            @*</a>*@
+        </div>
+    </div>
+    <!--id="requirements"-->
+    <div class="wrapper">
+        
+        <!--id="requirements-table"-->
+        <div class="frame-2" id="requirements-table">
+
+            @*Data will render here*@
+
+        </div>
+        <div class="pagination">
+            <div class="wrapper-2">
+                <p class="p">
+                    @*text will show here*@
+                </p>
+            </div>
+            <div class="wrapper-3">
+                @*Button will appear here*@
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Collapsed Sidebar -->
+<div class="module-selection collapsed" id="sidebar-collapsed" style="display: none;">
+    <img  src="~/images/module-selection.svg" onclick="toggleSidebar()" alt="Open Sidebar" />
+</div>
+<textarea type="hidden" style="display: none;" id="hiddenActiveReqObj" value=""></textarea>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const sidebarCollapsed = document.getElementById('sidebar-collapsed');
+        const cardHeaderWrapper = document.querySelector('.card-header-wrapper');
+
+        if (sidebar.style.display !== "none") {
+            // Collapse the sidebar
+            sidebar.style.display = "none";
+            sidebarCollapsed.style.display = "flex";
+            if (cardHeaderWrapper) {
+                cardHeaderWrapper.style.width = '95.9%';
+                cardHeaderWrapper.style.right = '-4px';
+            }
+        } else {
+            // Expand the sidebar
+            sidebar.style.display = "flex";
+            sidebarCollapsed.style.display = "none";
+            if (cardHeaderWrapper) {
+                cardHeaderWrapper.style.width = 'calc(100% - 350px)';
+                cardHeaderWrapper.style.right = '0px';
+            }
+        }
+    }
+
+</script>

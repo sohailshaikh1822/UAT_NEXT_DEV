@@ -1,0 +1,103 @@
+﻿
+<title>Test Execution</title>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<link href="~/css/AuthorUATTestCase/Sidebar.css" rel="stylesheet" />
+<link href="~/css/TestExecution/SidebarTree.css" rel="stylesheet" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="~/js/ExecuteSidebar.js"></script>
+<link href="~/css/TestExecution/Modal.css" rel="stylesheet" />
+<script src="~/js/confirmModal.js"></script>
+<script defer src="~/js/Index.js"></script>
+
+
+
+<div id="sidebar" class="module-selection">
+    <div class="modals">
+        <div class="menu">
+            <div class="content"></div>
+            <img class="menu-open" src="~/images/menu-open-1.svg" onclick="toggleSidebar()" alt="Close Sidebar" />
+        </div>
+        <div class="input-with-label-wrapper" id="project" style="display:none">
+            <div class="input-with-label">
+                <p class="label">
+                    <span for="project" class="text-wrapper">Project </span>
+                </p>
+                <div class="input">
+                    <div class="div-wrapper">
+                        @if (ViewBag.Project != null)
+                        {
+                            @* <option value="@ViewBag.Project.id">@ViewBag.Project.name</option> *@
+                            <span id="projectDropdown" data-project-id=@ViewBag.Project.id data-project-pid=@ViewBag.Project.pid class="text">
+                                @ViewBag.Project.name
+                            </span>
+
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+     
+    </div>
+
+ 
+        <!-- Tree Display -->
+        <div id="project">
+            <ul id="sidebar-tree" class="simple-tree">
+                @if (ViewBag.Release != null)
+                {
+                    foreach (var release in ViewBag.Release)
+                    {
+                        <li class="parent_li">
+                            <span class="folder-icon releaseNode TriggerTestRun" data-id="@release.id" data-expanded="false" data-type="release">
+
+                            <span class="toggle-icon-wrapper">
+                                <i class="fa-solid fa-caret-right toggle-icon"></i>
+                            </span>
+                                <i class="fas fa-folder folder-color"></i> @release.name
+                            </span>
+                            <ul class="cycle-list" data-release-id="@release.id" style="display: none;"></ul>
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+
+</div>
+
+
+
+<!-- Collapsed Sidebar -->
+<div class="module-selection collapsed" id="sidebar-collapsed" style="display: none;">
+    <img src="~/images/module-selection.svg" onclick="toggleSidebar()" alt="Open Sidebar" />
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const sidebarCollapsed = document.getElementById('sidebar-collapsed');
+        const cardHeaderWrapper = document.querySelector('.card-header-wrapper');
+
+        if (sidebar.style.display !== "none") {
+            // Collapse the sidebar
+            sidebar.style.display = "none";
+            sidebarCollapsed.style.display = "flex";
+            if (cardHeaderWrapper) {
+                cardHeaderWrapper.style.width = '95.9%';
+                cardHeaderWrapper.style.right = '-4px';
+            }
+        } else {
+            // Expand the sidebar
+            sidebar.style.display = "flex";
+            sidebarCollapsed.style.display = "none";
+            if (cardHeaderWrapper) {
+                cardHeaderWrapper.style.width = 'calc(100% - 350px)';
+                cardHeaderWrapper.style.right = '0px';
+            }
+        }
+    }
+
+</script>
+
+

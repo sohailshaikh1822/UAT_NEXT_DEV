@@ -1,0 +1,684 @@
+﻿@using System.Reflection;
+@model UAT_NextProj.ViewModels.DefectViewModel 
+
+<link href="~/css/TestExecution/Defect.css" rel="stylesheet" />
+<script defer src="~/js/defectCreate.js"></script>
+
+@{
+    // var defectFieldAllowedValues = Model.DefectFieldsAllowedValues;
+    var attachments = Model.Attachments;
+}
+@{
+    var viewMode = ViewBag.IsViewOnly ?? false;
+    var defectDetails = ViewBag.DefectDetails;
+
+    // Casting defectProperties to a list of dynamic objects for lambda expressions to work
+    var defectProperties = defectDetails?.properties as IEnumerable<dynamic>;
+
+    var defectPid = defectDetails?.pid;
+    var defectid = defectDetails?.id;
+    var summary = defectProperties?.FirstOrDefault((p => p.field_name == "Summary"))?.field_value;
+    var description = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Description"))?.field_value;
+    var submitter = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Submitter"))?.field_value_name;
+    var affectedRelease = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Affected Release/Build"))?.field_value_name;
+    var severity = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Severity"))?.field_value_name;
+    var fixedRelease = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Fixed Release/Build"))?.field_value_name;
+    var priority = defectProperties?.FirstOrDefault(p => p.field_name == "Priority")?.field_value_name;
+    var module = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Module"))?.field_value_name;
+    var assignedTo = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Assigned To"))?.field_value_name;
+    var status = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Status"))?.field_value_name;
+    var type = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Type"))?.field_value_name;
+    var targetRelease = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Target Release/Build"))?.field_value_name;
+    var application = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Application"))?.field_value_name;
+    var reason = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Reason"))?.field_value_name;
+    var category = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Category"))?.field_value_name;
+    var team = defectProperties?.FirstOrDefault((Func<dynamic, bool>)(p => p.field_name == "Team"))?.field_value_name;
+}
+
+@if (ViewBag.defectFields != null && ViewBag.Fields != null)
+{
+    //<form method="post" id="formDefect">
+    @await Component.InvokeAsync("ModalDialog")
+    <form method="post" id="formDefect" enctype="multipart/form-data">
+        <input type="hidden" id="testLogId" name="testLogId" value="@ViewBag.testLogId" />
+        <input type="hidden" id="defectId" value="@defectid" />
+        <input name="CreatedById_field_id" value="@ViewBag.Fields.CreatedById" hidden />
+        <input name="CreatedById_field_name" value="Created By (UATNext Only)" hidden />
+        <input name="CreatedById_field_value" value="@ViewData["Username"]" hidden />
+        <div class="defect-frame">
+            <div class="defect-div">
+                <div class="defect-breadcrumbs">
+                    <div class="defect-text">@ViewBag.Fields.SelectedTestRunPid</div>
+                    <img class="defect-img" src="~/images/frame-11.svg" />
+                    <div class="defect-text-wrapper">@(viewMode ? defectPid : "New Defect")</div>
+                    <div class="defect-frame-5">
+                        @if (!viewMode)
+                        {
+
+                            <button type="button" class="defect-button-2" id="createDefect">
+                                <div class="defect-link">SAVE</div>
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="defect-button-2" id="updateDefect">
+                                <div class="defect-link">SAVE</div>
+                            </button>
+                        }
+
+                        <button type="button" class="defect-button-3" id="closeButton">
+                            <div class="defect-close">CLOSE</div>
+                        </button>
+                    </div>
+                </div>
+                <div class="defect-run-cases" id="df-input-contents">
+                    <!-- One div to show the selected text from any dropdown -->
+                    <div class="selected-text"></div>
+
+                    <div class="defect-frame-2">
+                        <div class="defect-description">
+                            <input name="Summary_field_id" value="@ViewBag.Fields.SummaryId" hidden />
+                            <input name="Summary_field_name" value="Summary" hidden />
+                            <p class="defect-p"><span class="defect-span">Summary </span> <span class="defect-text-wrapper-2">*</span></p>
+                            <textarea class="defect-prototype" id="DefSummary" name="Summary_field_value">@(viewMode ? summary : "")</textarea>
+                        </div>
+                        <div class="defect-frame-3">
+                            <div class="defect-frame-4">
+                                <div class="defect-form-text-field">
+                                    <input name="Affected_id" value="@ViewBag.Fields.AffectedReleaseBuildFieldId" hidden />
+                                    <input name="Affected_name" value="Affected Release/Build" hidden />
+                                    <input id="affected_value" name="Affected_value" value="" hidden />
+                                    <input id="affected_value_name" name="Affected_value_name" value="" hidden />
+                                    @*  <input name="Affected_value" value="@defectFieldAllowedValues.matchedAffectedRelease?.value" hidden />
+                    <input name="Affected_value_name" value="@defectFieldAllowedValues.matchedAffectedRelease?.label" hidden /> *@
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-3">Affected Release/Build:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <span id="affected_release_display" class="defect-text-2">
+                                                <!-- Default text can be placed here if necessary -->
+                                            </span>
+                                            @* <span class="defect-text-2">@(viewMode ? affectedRelease : defectFieldAllowedValues.matchedAffectedRelease?.label)</span> *@
+                                            @*  <select name="Affected_value" id="@ViewBag.Fields.AffectedReleaseBuildFieldId" class="defect-text-2 select-dropdown">
+                            @if (defectFieldAllowedValues.affectedReleaseBuildAllowedValue != null)
+                            {
+                            @foreach (var item in defectFieldAllowedValues.affectedReleaseBuildAllowedValue)
+                            {
+                            if (item.is_active)
+                            {
+                            <option value="@item.value">@item.label</option>
+                            }
+                            }
+                            }
+                            </select> *@
+                                        </div>
+                                        @* <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" /> *@
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="Module_id" value="@ViewBag.Fields.ModuleId" hidden />
+                                    <input name="Module_name" value="Module" hidden />
+                                    <input name="Module_value" value="@ViewBag.MatchedModule?.value" hidden />
+                                    <input name="Module_value_name" value="@@ViewBag.MatchedModule?.label" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Module:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <span class="defect-text-2">@(viewMode ? module : @ViewBag.MatchedModule?.label)</span>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="TargetReleaseBuild_id" value="@ViewBag.Fields.TargetReleaseBuildId" hidden />
+                                    <input name="TargetReleaseBuild_name" value="Target Release/Build:" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-3">Target Release/Build:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="TargetReleaseBuildDropdown" name="TargetReleaseBuild_value" data-endpoint="/QTest/GetDropDownOptions?fieldType=TargetReleaseBuildDropdown" class="dynamic-dropdown defect-text-2 select-dropdown"> </select>
+
+
+
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="defect-frame-4">
+                                <div class="defect-form-text-field">
+                                    <input name="Severity_id" value="@ViewBag.Fields.SeverityId" hidden />
+                                    <input name="Severity_name" value="Severity" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Severity:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <!-- The select dropdown will be populated by JavaScript -->
+                                            <select id="@ViewBag.Fields.SeverityId" name="Severity_value" class="defect-text-2 select-dropdown ">
+                                                <!-- Options will be added dynamically -->
+                                            </select>
+                                            @* @if (defectFieldAllowedValues.severityAllowedValue != null)
+                            {
+                                var priorityOptions = "";
+                                @foreach (var item in defectFieldAllowedValues.severityAllowedValue)
+                                {
+                                    if (item.is_active)
+                                    {
+                                        var isSelected = viewMode && item.label.ToString() == severity.ToString() ? "selected" : "";
+                                        // Append the option string to the options variable
+                                        priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                    }
+                                }
+                                <select id="@ViewBag.Fields.SeverityId" name="Severity_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" @(viewMode ? "disabled" : "")>
+                                    @Html.Raw(priorityOptions)
+                                </select>
+                            } *@
+
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="AssignedTo_id" value="@ViewBag.Fields.AssignedToId" hidden />
+                                    <input name="AssignedTo_name" value="Assigned To" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">QA User:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="AssignedToDropdown" name="AssignedTo_value" data-endpoint="/QTest/GetDropDownOptions?fieldType=AssignedToDropdown" class="dynamic-dropdown defect-text-2 select-dropdown" )> </select>
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="Reason_id" value="@ViewBag.Fields.ReasonId" hidden />
+                                    <input name="Reason_name" value="Reason" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Reason:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="@ViewBag.Fields.ReasonId" name="Reason_value" class="defect-text-2 select-dropdown" )>
+                                                <!-- Options will be added dynamically -->
+                                            </select>
+                                            @*  @if (defectFieldAllowedValues.reasonAllowedValue != null)
+                            {
+                                var priorityOptions = "";
+                                @foreach (var item in defectFieldAllowedValues.reasonAllowedValue)
+                                {
+                                    if (item.is_active)
+                                    {
+                                        var isSelected = viewMode && item.label.ToString() == reason.ToString() ? "selected" : "";
+                                        // Append the option string to the options variable
+                                        priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                    }
+                                }
+                                <select id="@ViewBag.Fields.ReasonId" name="Reason_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" @(viewMode ? "disabled" : "")>
+                                    @Html.Raw(priorityOptions)
+                                </select>
+                            } *@
+                                            @*<select id="@ViewBag.Fields.ReasonId" name="Reason_value" class="defect-text-2 select-dropdown">
+                            @if (defectFieldAllowedValues.reasonAllowedValue != null)
+                            {
+                            @foreach (var item in defectFieldAllowedValues.reasonAllowedValue)
+                            {
+                            if (item.is_active)
+                            {
+                            <option value="@item.value">@item.label</option>
+                            }
+                            }
+                            }
+                            </select>*@
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="defect-frame-4">
+                                <div class="defect-form-text-field">
+                                    <input name="FixedRelBuild_id" value="@ViewBag.Fields.FixedReleaseBuildId" hidden />
+                                    <input name="FixedRelBuild_name" value="Fixed Release/Build" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-3">Fixed Release/Build:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="FixedReleaseBuildDropdown" name="FixedRelBuild_value" data-endpoint="/QTest/GetDropDownOptions?fieldType=FixedReleaseBuildDropdown" class="dynamic-dropdown defect-text-2 select-dropdown">
+                                            </select>
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="Status_id" value="@ViewBag.Fields.StatusId" hidden />
+                                    <input name="Status_name" value="Status" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Status:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="@ViewBag.Fields.StatusId" name="Status_value" class="defect-text-2 select-dropdown" )>
+                                                <!-- Options will be added dynamically -->
+                                            </select>
+                                            @* @if (defectFieldAllowedValues.statusAllowedValue != null)
+                            {
+                                var priorityOptions = "";
+                                @foreach (var item in defectFieldAllowedValues.statusAllowedValue)
+                                {
+                                    if (item.is_active)
+                                    {
+                                        var isSelected = viewMode && item.label.ToString() == status.ToString() ? "selected" : "";
+                                        // Append the option string to the options variable
+                                        priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                    }
+                                }
+                                <select id="@ViewBag.Fields.StatusId" name="Status_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" @(viewMode ? "disabled" : "")>
+                                    @Html.Raw(priorityOptions)
+                                </select>
+                            } *@
+
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="Category_id" value="@ViewBag.Fields.CategoryId" hidden />
+                                    <input name="Category_name" value="Category" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Category:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="@ViewBag.Fields.CategoryId" name="Category_value" class="defect-text-2 select-dropdown ">
+                                                <!-- Options will be added dynamically -->
+                                            </select>
+                                            @* @if (defectFieldAllowedValues.categoryAllowedValue != null)
+                            {
+                                var priorityOptions = "";
+                                @foreach (var item in defectFieldAllowedValues.categoryAllowedValue)
+                                {
+                                    if (item.is_active)
+                                    {
+                                        var isSelected = viewMode && item.label.ToString() == category.ToString() ? "selected" : "";
+                                        // Append the option string to the options variable
+                                        priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                    }
+                                }
+                                <select id="@ViewBag.Fields.CategoryId" name="Category_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" @(viewMode ? "disabled" : "")>
+                                    @Html.Raw(priorityOptions)
+                                </select>
+                            } *@
+
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="defect-frame-4">
+                                <div class="defect-form-text-field">
+                                    <input name="Priority_id" value="@ViewBag.Fields.PriorityId" hidden />
+                                    <input name="Priority_name" value="Priority" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Priority:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <!-- The select dropdown will be populated by JavaScript -->
+                                            <select id="@ViewBag.Fields.PriorityId" name="Priority_value" class="defect-text-2 select-dropdown">
+                                                <!-- Options will be added dynamically -->
+                                            </select>
+
+                                            @*  @if (defectFieldAllowedValues.priorityAllowedValue != null)
+                            {
+                                var priorityOptions = "";
+                                @foreach (var item in defectFieldAllowedValues.priorityAllowedValue)
+                                {
+                                    if (item.is_active)
+                                    {
+                                        var isSelected = viewMode && item.label.ToString() == priority.ToString() ? "selected" : "";
+                                        // Append the option string to the options variable
+                                        priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                    }
+                                }
+                                <select id="Priority" name="Priority_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" @(viewMode ? "disabled" : "")>
+                                    @Html.Raw(priorityOptions)
+                                </select>
+                            } *@
+
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="Type_id" value="@ViewBag.Fields.TypeId" hidden />
+                                    <input name="Type_name" value="Type" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Type:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="@ViewBag.Fields.TypeId" name="Type_value" class="defect-text-2 select-dropdown ">
+                                                <!-- Options will be added dynamically -->
+                                            </select>
+                                            @*                                             @if (defectFieldAllowedValues.typeAllowedValue != null)
+                            {
+                                var priorityOptions = "";
+                                @foreach (var item in defectFieldAllowedValues.typeAllowedValue)
+                                {
+                                    if (item.is_active)
+                                    {
+                                        var isSelected = viewMode && item.label.ToString() == type.ToString() ? "selected" : "";
+                                        // Append the option string to the options variable
+                                        priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                    }
+                                }
+                                <select id="@ViewBag.Fields.TypeId" name="Type_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" @(viewMode ? "disabled" : "")>
+                                    @Html.Raw(priorityOptions)
+                                </select>
+                            } *@
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                                <div class="defect-form-text-field">
+                                    <input name="Application_id" value="@ViewBag.Fields.ApplicationId" hidden />
+                                    <input name="Application_name" value="Application" hidden />
+                                    <div class="defect-header">
+                                        <div class="defect-text-wrapper-4">Application:</div>
+                                    </div>
+                                    <div class="defect-input">
+                                        <div class="defect-content">
+                                            <select id="applicationDropdownValues" name="Application_value" data-endpoint="/QTest/GetDropDownOptions?fieldType=applicationDropdownValues" class="dynamic-dropdown defect-text-2 select-dropdown"> </select>
+                                        </div>
+                                        <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @* <div class="defect-form-text-field">
+        <div class="defect-header">
+        <div class="defect-text-wrapper-4">Attachment</div>
+        </div>
+        <div class="defect-input-2">
+        <div class="defect-content">
+        <p class="defect-text-2">
+        Choose a file or drag &amp; drop it here JPEG, PNG, PDG, and MP4 formats, up to 5MB
+        </p>
+        </div>
+        <button class="defect-button">
+        <div class="defect-browse-file">BROWSE FILE</div>
+        </button>
+        </div>
+        </div> *@
+                        <div class="defect-frame-6">
+                            <div class="defect-form-text-field">
+                                <input name="Team_id" value="@ViewBag.Fields.TeamId" hidden />
+                                <input name="Team_name" value="Team" hidden />
+                                <div class="defect-header">
+                                    <span id="teamError" class="defect-error-message" style="color: red; display: none;">Please select a valid team.</span>
+                                    <div class="defect-text-wrapper-4">Team<span class="defect-text-wrapper-2">*</span>:</div>
+                                </div>
+                                <div class="defect-input-3">
+                                    <div class="defect-content">
+                                        <select id="@ViewBag.Fields.TeamId" name="Team_value" class="defect-text-2 select-dropdown ">
+                                            <!-- Options will be added dynamically -->
+                                        </select>
+                                        @*  @if (defectFieldAllowedValues.teamAllowedValue != null)
+                        {
+                            var priorityOptions = "";
+                            @foreach (var item in defectFieldAllowedValues.teamAllowedValue)
+                            {
+                                if (item.is_active)
+                                {
+                                    var isSelected = viewMode && item.label.ToString() == team.ToString() ? "selected" : "";
+                                    // Append the option string to the options variable
+                                    priorityOptions += $"<option value=\"{item.value}\" {isSelected}>{item.label}</option>";
+                                }
+                            }
+                            <select id="@ViewBag.Fields.TeamId" name="Team_value" class="defect-text-2 select-dropdown @(viewMode ? "default-cursor" : "")" required @(viewMode ? "disabled" : "")>
+                                @Html.Raw(priorityOptions)
+                            </select>
+                        } *@
+                                    </div>
+                                    <img class="defect-chevron-down" src="~/images/chevron-down-3.svg" />
+                                </div>
+                            </div>
+                            
+                        </div>
+
+                        <div class="defect-frame-6">
+                          
+                            <div class="defect-form-text-field" id="drop-area">
+                                <div class="defect-header">
+                                    <div class="defect-text-wrapper-4">Attachment:</div>
+                                </div>
+                                <div class="defect-input-2">
+                                    <div class="defect-content">
+                                        <div class="instruction-text">
+                                            <p class="defect-text-2">
+                                                Choose a file or drag &amp; drop it here (EXCEL, DOC, JPEG, PNG, PDF, MP4 formats, up to 5MB)
+                                            </p>
+                                        </div>
+                                        <input id="uploadfile" name="file[]" type="file" accept=".xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png,.pdf,.mp4" style="display: none" multiple />
+                                        <div id="file-info" class="defect-text-2" style="margin-top: 10px;">
+                                            @*<span id="file-name"></span>*@
+                                            @{
+                                                if (viewMode == true)
+                                                {
+                                                    
+                                                        @foreach (var attachment in attachments)
+                                                        {
+                                                        <div class="file-container">
+                                                            <ul>
+                                                                <li class="file-item">
+                                                                    <div class="file-entry">
+                                                                        <span>
+                                                                            <a href="#" class="downloadLink" data-attachment-id=@attachment.Id data-defect-id=@attachment.Artifact_id>@attachment.Name</a>
+                                                                        </span>
+                                                                        <button type="button" class="defect-remove-button" data-attachment-id="@attachment.Id" data-defect-id="@attachment.Artifact_id">
+                                                                            <i class="fa-regular fa-circle-xmark defect-remove-symbol" style="color: #f3303a;"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        }
+                                                    
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                    <button class="defect-button"
+                                            id="browse-button"
+                                            style="@("border-color: #729289e0; color: #8795b1;")">
+                                        <div class="defect-browse-file">BROWSE FILE</div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="defect-description-1">
+                            <input name="Description_field_id" value="@ViewBag.Fields.DescriptionId" hidden />
+                            <input name="Description_field_name" value="Description" hidden />
+                            <div class="defect-text-4">Description<span class="defect-text-wrapper-2">*</span></div>
+                            <div class="defect-div-wrapper">
+                                <textarea id="DefDesc" name="Description_field_value" class="defect-text-wrapper-5">@Html.Raw("Role used :\nSteps to reproduce :\nExpected result :\nActual result :\nUser name : " + @ViewData["DisplayName"] + "\nTest data (if any) :\nTest case number : " + @ViewBag.Fields.SelectedTestCasePid)</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+}
+
+<div class="message-modal-overlay" id="myModal">
+    <div class="message-modal-popup">
+        <p class="message-modal-text-wrapper" id="modalMessage"></p>
+        <div class="message-modal-group">
+            <button class="message-modal-button" id="okButton"><div class="message-modal-div">OK</div></button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Loading animation -->
+<div id="loading-spinner" class="loading-spinner">
+    <div class="spinner"></div>
+</div>
+
+
+<script>
+    // Log values to console
+    console.log("Summary:", @Html.Raw(Json.Serialize(summary)));
+    console.log("Description:", @Html.Raw(Json.Serialize(description)));
+    console.log("Submitter:", @Html.Raw(Json.Serialize(submitter)));
+    console.log("Affected Release/Build:", @Html.Raw(Json.Serialize(affectedRelease)));
+    console.log("Severity:", @Html.Raw(Json.Serialize(severity)));
+    console.log("Fixed Release/Build:", @Html.Raw(Json.Serialize(fixedRelease)));
+    console.log("Priority:", @Html.Raw(Json.Serialize(priority)));
+    console.log("Module:", @Html.Raw(Json.Serialize(module)));
+    console.log("Assigned To:", @Html.Raw(Json.Serialize(assignedTo)));
+    console.log("Status:", @Html.Raw(Json.Serialize(status)));
+    console.log("Type:", @Html.Raw(Json.Serialize(type)));
+    console.log("Target Release/Build:", @Html.Raw(Json.Serialize(targetRelease)));
+    console.log("Reason:", @Html.Raw(Json.Serialize(reason)));
+    console.log("Category:", @Html.Raw(Json.Serialize(category)));
+
+    var cacheDataString = sessionStorage.getItem("cacheData");
+    //console.log("string", cacheDataString);
+    @* debugger; *@
+    if (cacheDataString) {
+        const parsedCacheData = JSON.parse(cacheDataString); // Convert back to object
+        var mode = "@ViewBag.IsViewOnly";
+        //console.log("parsedCacheData**", parsedCacheData);
+        if (parsedCacheData && parsedCacheData.affectedRelease) {
+            // Update the hidden input values
+            let selectedValue = '@affectedRelease';
+            @* debugger; *@
+            document.getElementById('affected_value').value = parsedCacheData.affectedRelease.value;
+            document.getElementById('affected_value_name').value = parsedCacheData.affectedRelease.label;
+
+            // Update the displayed label
+            if (mode.toLowerCase() === "true") {
+                document.getElementById('affected_release_display').textContent = selectedValue;
+            } else {
+                document.getElementById('affected_release_display').textContent = parsedCacheData.affectedRelease.label;
+            }
+
+        }
+        if (parsedCacheData && parsedCacheData.severityDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.SeverityId");
+            let selectedValue = '@severity';
+            populateDropdown(parsedCacheData.severityDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.fixedReleaseBuildDropdownValues) {
+            let fieldID = document.getElementById("FixedReleaseBuildDropdown");
+            let selectedValue = '@fixedRelease';
+            populateDropdownof4(parsedCacheData.fixedReleaseBuildDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.assignedToDropdownValues) {
+            let fieldID = document.getElementById("AssignedToDropdown");
+            let selectedValue = '@assignedTo';
+            populateDropdownof4(parsedCacheData.assignedToDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.targetReleaseBuildDropdownValues) {
+            let fieldID = document.getElementById("TargetReleaseBuildDropdown");
+            let selectedValue = '@targetRelease';
+            populateDropdownof4(parsedCacheData.targetReleaseBuildDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.applicationDropdownValues) {
+            let fieldID = document.getElementById("applicationDropdownValues");
+            let selectedValue = '@application';
+            populateDropdownof4(parsedCacheData.applicationDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.priorityDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.PriorityId");
+            let selectedValue = '@priority';
+            populateDropdown(parsedCacheData.priorityDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.statusDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.StatusId");
+            let selectedValue = '@status';
+            populateDropdown(parsedCacheData.statusDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.typeDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.TypeId");
+            let selectedValue = '@type';
+            populateDropdown(parsedCacheData.typeDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.reasonDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.ReasonId");
+            let selectedValue = '@reason';
+            populateDropdown(parsedCacheData.reasonDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.categoryDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.CategoryId");
+            let selectedValue = '@category';
+            populateDropdown(parsedCacheData.categoryDropdownValues, fieldID, selectedValue);
+        }
+        if (parsedCacheData && parsedCacheData.teamDropdownValues) {
+            let fieldID = document.getElementById("@ViewBag.Fields.TeamId");
+            let selectedValue = '@team';
+            populateDropdown(parsedCacheData.teamDropdownValues, fieldID, selectedValue);
+        }
+    }
+
+    async function populateDropdown(fieldDropdownValues, fieldID, selectedValue) {
+        @* debugger; *@
+        fieldID.innerHTML = '';
+        // Create a default empty option
+        //var defaultOption = document.createElement("option");
+        //defaultOption.value = "0";
+        //defaultOption.text = ""; // You can set a default label here
+        //fieldID.appendChild(defaultOption);
+        fieldDropdownValues.forEach(option => {
+            if (option.is_active) {
+                var optionElement = document.createElement("option");
+                optionElement.value = option.value;
+                optionElement.text = option.label;
+
+                // Optional: Set selected attribute based on some condition
+                if (mode.toLowerCase() === "true" && option.label === selectedValue) {
+                    @* debugger; *@
+                    optionElement.selected = true;
+                }
+
+                fieldID.appendChild(optionElement);
+            }
+        });
+
+    }
+    async function populateDropdownof4(fieldDropdownValues, fieldID, selectedValue) {
+   
+        fieldID.innerHTML = '';
+        // Create a default empty option
+        var defaultOption = document.createElement("option");
+        defaultOption.value = "0";
+        defaultOption.text = ""; // You can set a default label here
+        fieldID.appendChild(defaultOption);
+        fieldDropdownValues.forEach(option => {
+            if (option.is_active) {
+                var optionElement = document.createElement("option");
+                optionElement.value = option.value;
+                optionElement.text = option.label;
+
+                // Optional: Set selected attribute based on some condition
+                if (mode.toLowerCase() === "true" && option.label === selectedValue) {
+   
+                    optionElement.selected = true;
+                }
+
+                fieldID.appendChild(optionElement);
+            }
+        });
+
+    }
+
+</script>

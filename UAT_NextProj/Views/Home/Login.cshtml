@@ -1,0 +1,66 @@
+﻿@model UAT_NextProj.Models.loginModel
+
+@{
+    Layout = null; // Remove layout if not using any shared layout
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="~/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/loginPage.css">
+   
+</head>
+<body>
+    <div class="container">
+        <div class="left-half">
+            <form id="form1" method="post" class="login-form">
+                <div class="card">
+                    <div class="card-body text-center">
+                        @* <img src="~/images/logo.png" alt="Company Logo" class="img-fluid mb-4"> *@
+                        <h3 class="mb-4">Welcome to UAT Next</h3>
+                        <div class="mb-4">
+                            <button type="submit" name="action" value="sso" class="btn btn-primary btn-lg btn-block">SSO Login</button>
+                        </div>
+                        <img src="~/css/SSO_OR2.png" alt="SSO Image" class="img-fluid mb-4">
+                        <button type="button" class="btn btn-outline-secondary btn-lg btn-block" onclick="toggleNativeLogin()"> Login Credentials</button>
+
+                        <div id="nativeLogin" class="mt-4" style="display: none;">
+                            <div class="form-group mb-4">
+                                <input type="email" class="form-control form-control-lg" placeholder="User Name (Official Email Id)" asp-for="UserName" required>
+                            </div>
+                            <div class="form-group mb-4">
+                                <input type="password" class="form-control form-control-lg" placeholder="Password" asp-for="Password" required>
+                            </div>
+                            <div class="form-group mb-4">
+                                <button type="submit" name="action" value="login" class="btn btn-primary btn-lg btn-block">LOGIN</button>
+                            </div>
+                            <hr>
+                            <div class="form-group mb-4">
+                                <a asp-page="/ForgotPassword" class="d-block text-muted">Forgot Password?</a>
+                            </div>
+                        </div>
+
+                        <img src="~/css/SSO_OR2.png" alt="SSO Image" class="img-fluid mb-4">
+                        <div class="mb-4">
+                            <label class="text-muted">Not a User? </label>
+                            <a asp-page="/Register" class="btn btn-link">Register Yourself</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="right-half"></div>
+    </div>
+
+    <script>
+        function toggleNativeLogin() {
+            var nativeLogin = document.getElementById('nativeLogin');
+            nativeLogin.style.display = nativeLogin.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

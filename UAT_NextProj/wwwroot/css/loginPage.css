@@ -1,0 +1,75 @@
+﻿
+body {
+    /*background-color: #0094ff;*/ /* Light blue background */
+    font-size: 0.875rem; /* 14px font size */
+    color: #495057; /* Dark gray text color */
+    height: 100vh; /* Ensure body takes full height */
+    margin: 0;
+    display: flex; /* Use flexbox for centering */
+    align-items: center; /* Center items vertically */
+    justify-content: center; /* Center items horizontally */
+}
+
+.container {
+    display: flex;
+    height: 90%;
+    width: 70%;
+    max-width: 1200px;
+   /* box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);*/ /* Subtle shadow */
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+.left-half {
+    background-color: #0094ff; /* White background for the card container */
+    padding: 2rem;
+    width: 50%; /* Reduced width */
+    height: 100%; /* Increased height */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto; /* Pushes the card more towards the right */
+}
+
+.right-half {
+    flex: 1;
+    background: url('/css/Login-01.jpg') no-repeat center center;
+    background-size: cover;
+}
+
+
+.card {
+
+    border: none;
+    width: 100%;
+}
+
+.card-body {
+    padding: 30px;
+}
+
+.btn-lg {
+    padding: 0.5rem 1rem;
+    font-size: 1rem; /* 16px font size */
+}
+
+.btn-outline-secondary {
+    border-color: #007bff; /* Blue border color for outline secondary button */
+    color: #007bff; /* Blue text color for outline secondary button */
+}
+
+.text-muted {
+    color: #6c757d; /* Gray text color for muted text */
+}
+
+.bg-blue {
+    background-color: #007bff; /* Blue background color */
+    color: #fff; /* White text color */
+}
+
+.login-form {
+    width: 100%;
+}
+
+

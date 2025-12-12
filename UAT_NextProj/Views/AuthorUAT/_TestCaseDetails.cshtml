@@ -1,0 +1,821 @@
+﻿@using System.Text.RegularExpressions;
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@model UAT_NextProj.ViewModels.TestCaseDetailsViewModel;
+
+<link href="~/css/AuthorUATTestCase/TestCaseDetails.css" rel="stylesheet" />
+<script src="~/js/confirmModal.js"></script>
+<script src="~/tinymce/tinymce.min.js"
+        referrerpolicy="origin"></script>
+@{ 
+    var viewMode = ViewBag.viewOnly ?? false;
+}
+
+
+
+
+
+
+<body>
+    <div id="dialog-confirm"></div>
+    @*@await Component.InvokeAsync("ModalDialog");*@
+    
+    @if (Model.TestCaseSteps != null)
+    {
+        var testCase = Model.TestCaseSteps;
+        //var testcaseDescription = Regex.Replace(testCase.description, "<.*?>", string.Empty);
+        var testcaseDescription = testCase.description;
+        var testStepsCount = testCase.test_steps?.Count ?? 0;
+
+        <input type="hidden" id="testCaseId" class="value" value="@testCase.id" />
+
+
+        <div class="testcase-breadcrumbs" id="breadcrumb-container" 
+     data-testcase-pid="@testCase.pid">
+            <div class="testcase-text-2" id="req-pid"></div>
+            <img class="testcase-img-2" src="~/images/frame-1.svg" />
+            @*<div class="testcase-text-3">@testCase.pid</div>*@
+        </div>
+        <div class="testcase-div-2">
+            <div class="flex-container">
+                <div class="testcase-badge">
+                    <img class="testcase-edit-note" src="~/images/edit-note.png" />
+                    <p class="testcase-text-4" id="reqDetails">
+                       @*Requirement details will render here*@
+                    </p>
+                </div>
+                <div class="testcase-button-container">
+                    @if (!viewMode)
+                    {
+                        <button class="save-button" id="saveButton"><div class="test-execution-label-3">SAVE</div></button>
+                        <button class="close-button" id="closeButton"><div class="test-execution-clear">CLOSE</div></button>
+                    }
+                    else
+                    {
+                        <button class="close-button" id="closeCalledTestCaseButton"><div class="test-execution-clear">CLOSE</div></button>                        
+                    }
+
+                </div>
+            </div>
+            <div id="tc-description" style="width:100%;">
+                @await Component.InvokeAsync("ModalDialog")
+                <div class="testcase-frame-4">
+                    <div class="testcase-text-5">@testCase.pid</div>
+                    <div class="testcase-supporting-text-wrapper">
+                        <input class="testcase-supporting-text" id="testCaseName" maxlength="500" value="@testCase.name" @(viewMode ? "readonly" : "")/>
+                    </div>
+                    <img class="testcase-frame-5" id="rotatable-image" src="~/images/frame.svg" />
+                </div>
+                <div class="testcase-frame-6" id="property-collapsed">
+
+                    @*hidden inputs copied from previous file*@
+                    <input type="hidden" id="assignedToFieldId" class="value" value="@testCase.properties.FirstOrDefault(i => i.field_name == "Assigned To")?.field_id" />
+                    <input type="hidden" id="nonQaUserFieldId" class="value" value="@testCase.properties.FirstOrDefault(i => i.field_id == int.Parse(@Configuration["TestCaseFields:NonQaUserID"]))?.field_id" />
+                    <input type="hidden" id="priorityFieldId" class="value" value="@testCase.properties.FirstOrDefault(i => i.field_name == "Priority")?.field_id" />
+                    <input type="hidden" id="typeFieldId" class="value" value="@testCase.properties.FirstOrDefault(i => i.field_name == "Type")?.field_id" />
+                    <input type="hidden" id="automationFieldId" class="value" value="@testCase.properties.FirstOrDefault(i => i.field_id == int.Parse(@Configuration["TestCaseFields:AutomationID"]))?.field_id" />
+                    <input type="hidden" id="statusFieldId" class="value" value="@testCase.properties.FirstOrDefault(i => i.field_name == "Status")?.field_id" />
+
+                    <div class="testcase-description description">
+                        <div class="testcase-text-6">Description</div>
+                        <div class="testcase-prototype @(viewMode?"":"Description")" name="description">
+                            <div class="description-text" id="descriptionTestDetails" @(!viewMode ? "contenteditable=true" : "")> @Html.Raw(@testcaseDescription)</div>
+                            @if (!viewMode)
+                            {
+                            <div contenteditable="false" class="editor-icon" style="display:none;">
+                                <i class="fa fa-pencil "></i>
+                            </div>
+                            }
+                        </div>
+
+                    </div>
+                    <div class="testcase-description">
+                        <div class="testcase-text-6">Precondition</div>
+                        <textarea class="testcase-prototype" id="precondition"  @(viewMode ? "readonly" : "")>@Html.Raw(@testCase.precondition)</textarea>
+
+                    </div>
+                    <div class="testcase-frame-7">
+                        <!-- One div to show the selected text from any dropdown -->
+                        <div class="testcase-selected-text"></div>
+                        <div class="testcase-frame-8">
+                            <div class="testcase-form-text-field">
+                                <div class="testcase-header">
+                                    <div class="testcase-text-wrapper-12">Priority</div>
+                                </div>
+                                <div class="testcase-input-3" id="priority">
+                                    @*<select class="testcase-select">
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                    </select>*@
+                                    <select class="testcase-select value" @(viewMode ? "disabled" : "")>
+                                        @{
+                                            var priorityValue = @testCase.properties.FirstOrDefault(i => i.field_name == "Priority")?.field_value;
+                                            var priorityLabel = @testCase.properties.FirstOrDefault(i => i.field_name == "Priority")?.field_value_name;
+                                            var hasPriorityLabel = !string.IsNullOrEmpty(priorityLabel);
+                                        }
+                                        @if (hasPriorityLabel)
+                                        {
+                                            <option value="@priorityValue">@priorityLabel</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="" selected>Select an option</option>
+                                        }
+                                        @if (@Model.PriorityFieldValues != null)
+                                        {
+                                            var priorityFieldValues = @Model.PriorityFieldValues;
+                                            foreach (var item in priorityFieldValues)
+                                            {
+                                                if (item.label != priorityLabel)
+                                                {
+                                                    <option value="@item.value">@item.label</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                    <img class="testcase-chevron-down" src="~/images/chevron-down.svg" />
+                                </div>
+                            </div>
+
+                            <div class="testcase-form-text-field">
+                                <div class="testcase-header">
+                                    <div class="testcase-text-wrapper-12">Status</div>
+                                </div>
+                                <div class="testcase-input-4" id="status">
+                                    @*<div class="testcase-ellipse"></div>*@
+                                    @*<select class="testcase-select">
+                    <option value="ready">Ready for Baseline</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    </select>*@
+                                    <select class="testcase-select value" @(viewMode ? "disabled" : "")>
+                                        @{
+                                            var statusValue = @testCase.properties.FirstOrDefault(i => i.field_name == "Status")?.field_value;
+                                            var statusLabel = @testCase.properties.FirstOrDefault(i => i.field_name == "Status")?.field_value_name;
+                                            var hasStatusLabel = !string.IsNullOrEmpty(statusLabel);
+                                        }
+                                        @if (hasStatusLabel)
+                                        {
+                                            <option value="@statusValue">@statusLabel</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="" selected>Select an option</option>
+                                        }
+                                        @if (@Model.StatusFieldValues != null)
+                                        {
+                                            foreach (var item in @Model.StatusFieldValues)
+                                            {
+                                                if (item.label != statusLabel)
+                                                {
+                                                    <option value="@item.value">@item.label</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                    <img class="testcase-img" src="~/images/chevron-down-8.svg" />
+                                </div>
+                            </div>
+
+                            <div class="testcase-form-text-field">
+                                <div class="testcase-header">
+                                    <div class="testcase-text-wrapper-12">Type</div>
+                                </div>
+                                <div class="testcase-input-4" id="type">
+                                    @*<select class="testcase-select">
+                    <option value="manual">Manual</option>
+                    <option value="automated">Automated</option>
+                    </select>*@
+                                    <select class="testcase-select value" @(viewMode ? "disabled" : "")>
+                                        @{
+                                            var typeValue = @testCase.properties.FirstOrDefault(i => i.field_name == "Type")?.field_value;
+                                            var typeLabel = @testCase.properties.FirstOrDefault(i => i.field_name == "Type")?.field_value_name;
+                                            var hasTypeLabel = !string.IsNullOrEmpty(typeLabel);
+                                        }
+                                        @if (hasTypeLabel)
+                                        {
+                                            <option value="@typeValue">@typeLabel</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="" selected>Select an option</option>
+                                        }
+                                        @if (@Model.TypeFieldValues != null)
+                                        {
+                                            foreach (var item in @Model.TypeFieldValues)
+                                            {
+                                                if (item.label != typeLabel)
+                                                {
+                                                    <option value="@item.value">@item.label</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                    <img class="testcase-img" src="~/images/chevron-down-8.svg" />
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="testcase-frame-9">
+                            <div class="testcase-form-text-field">
+                                <div class="testcase-header-2"><div class="testcase-text-wrapper-12">QA User</div></div>
+                                <div class="testcase-input-5">
+                                    <img class="testcase-div-3" src="~/images/user-01-1.svg" />
+                                    <div class="testcase-div" id="assignedTo">
+
+                                        @*<select class="testcase-select">
+        <option value="">abhishek@gmail.com</option>
+        <option value="high">user1@gmail.com</option>
+        </select>*@
+                                        <select class="testcase-select value" @(viewMode ? "disabled" : "")>
+                                            @{
+                                                var assignedToValue = @testCase.properties.FirstOrDefault(i => i.field_name == "Assigned To")?.field_value;
+                                                var assignedToLabel = @testCase.properties.FirstOrDefault(i => i.field_name == "Assigned To")?.field_value_name;
+                                                var hasLabel = !string.IsNullOrEmpty(assignedToLabel);
+                                            }
+                                            @if (hasLabel)
+                                            {
+                                                <option value="@assignedToValue">@assignedToLabel</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="" selected>Select an option</option>
+                                            }
+                                            @if (@Model.AssignedToFieldValues != null)
+                                            {
+                                                foreach (var item in @Model.AssignedToFieldValues)
+                                                {
+                                                    if (item.label != assignedToLabel)
+                                                    {
+                                                        <option value="@item.value">@item.label</option>
+                                                    }
+                                                }
+                                            }
+                                        </select>
+                                        <img class="testcase-img" src="~/images/chevron-down-8.svg" />
+                                    </div>
+                                   
+                                </div>
+                            </div>
+
+                            <div class="testcase-form-text-field">
+                                <div class="testcase-header-2"><div class="testcase-text-wrapper-12">Business User</div></div>
+                                <div class="testcase-input-5">
+                                    <img class="testcase-div-3" src="~/images/user-01-1.svg" />
+                                    <div class="testcase-div" id="nonQaUser">
+
+                                        @*<select class="testcase-select">
+        <option value="">abhishek@gmail.com</option>
+        <option value="high">user1@gmail.com</option>
+        </select>*@
+                                        <select class="testcase-select value" @(viewMode ? "disabled" : "")>
+                                            @{
+                                                var nonQaUserFieldId = int.Parse(@Configuration["TestCaseFields:NonQaUserID"]);
+                                                var nonQaUserValue = @testCase.properties.FirstOrDefault(i => i.field_id == nonQaUserFieldId)?.field_value;
+                                                var nonQaUserLabel = @testCase.properties.FirstOrDefault(i => i.field_id == nonQaUserFieldId)?.field_value_name;
+                                                var hasnonQaUserLabel = !string.IsNullOrEmpty(nonQaUserLabel);
+                                            }
+                                            @if (hasnonQaUserLabel)
+                                            {
+                                                <option value="@nonQaUserValue">@nonQaUserLabel</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="" selected>Select an option</option>
+                                            }
+                                            @if (@Model.NonQaUserFieldValues != null)
+                                            {
+                                                foreach (var item in @Model.NonQaUserFieldValues)
+                                                {
+                                                    if (item.label != nonQaUserLabel)
+                                                    {
+                                                        <option value="@item.value">@item.label</option>
+                                                    }
+                                                }
+                                            }
+                                        </select>
+                                        <img class="testcase-img" src="~/images/chevron-down-8.svg" />
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                            <div class="testcase-form-text-field">
+                                <div class="testcase-header-3"><div class="testcase-text-wrapper-13">Automation Progress</div></div>
+                                <div class="testcase-input-5">
+                                    <div class="testcase-div" id="automation">
+                                        <!--<select class="testcase-text-wrapper-2 testcase-select">
+    <option value="Candidate">Candidate</option>-->
+                                        <!-- Add more options as necessary -->
+                                        <!--</select>-->
+                                        <select class="testcase-text-wrapper-2 testcase-select value" @(viewMode ? "disabled" : "")>
+                                            @{
+                                                var automationFieldId = int.Parse(@Configuration["TestCaseFields:AutomationID"]);
+                                                var automationValue = @testCase.properties.FirstOrDefault(i => i.field_id == automationFieldId)?.field_value;
+                                                var automationLabel = @testCase.properties.FirstOrDefault(i => i.field_id == automationFieldId)?.field_value_name;
+
+                                                var hasAutomationLabel = !string.IsNullOrEmpty(automationLabel);
+                                            }
+                                            @if (hasAutomationLabel)
+                                            {
+                                                <option value="@automationValue">@automationLabel</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="" selected>Select an option</option>
+                                            }
+                                            @if (@Model.AutomationFieldValues != null)
+                                            {
+                                                foreach (var item in @Model.AutomationFieldValues)
+                                                {
+                                                    if (item.label != automationLabel)
+                                                    {
+                                                        <option value="@item.value">@item.label</option>
+                                                    }
+                                                }
+                                            }
+                                        </select>
+                                        <img class="testcase-img" src="~/images/chevron-down-8.svg" />
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+
+                <div class="testcase-frame-10">
+                    <div class="testcase-text-6"><strong>Test Steps(@testStepsCount)</strong></div>
+                    <div class="testcase-frame-11">
+                        <div class="testcase-frame-12">
+                            <div class="testcase-checkbox">
+                                <div class="checkbox-container">
+                                    <input type="checkbox" id="hideTechnical" />
+                                    <label for="hideTechnical" class="testcase-text-9">Hide Technical</label>
+                                </div>
+                                
+                            </div>
+                            @if (!viewMode)
+                            {
+                                <button class="testcase-button" id="addcalledTestCase">
+                                    <i class="fa-solid fa-plus" style="color: #0057fc;"></i>
+                                    <div class="testcase-label-4">ADD CALLED TESTCASE</div>
+                                </button>
+                            }
+
+                        </div>
+                        <div class="testcase-frame-13">
+                            <div class="table">
+                                <!-- Table Header -->
+                                <div class="table-header">
+                                    <div class="table-header-cell step">Step</div>
+                                    <div class="table-header-cell description">Step Description</div>
+                                    <div class="table-header-cell result">Expected Result</div>
+                                    <div class="table-header-cell category">UAT Category</div>
+                                    @if (!viewMode)
+                                    {
+                                        <div class="table-header-cell action">Action</div>
+                                    }
+                                </div>
+
+                                <div class="table-body">
+                                    <!-- Table Row -->
+                                    @if (testCase != null)
+
+                                    {
+
+                                        var slNo = 0;
+
+                                        var testSteps = testCase.test_steps;
+
+                                        //foreach (var testStep in testSteps)
+
+                                        foreach (var testStep in testSteps)
+
+                                        {
+
+                                            slNo++;
+                                            <div class="table-row">
+                                                <!-- Step -->
+                                                <div class="table-cell step" id="order">
+
+                                                    <div class="step-container">
+                                                        <span class="step-number">@slNo</span>
+                                                        @if (!viewMode)
+                                                        {
+                                                            <div class="reorder">
+                                                                <i class="fa-solid fa-sort-up move-up"></i>
+                                                                <i class="fa-solid fa-caret-down move-down"></i>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+
+
+                                                <!-- Step Description (Input) -->
+                                                @if (testStep.called_test_case != null)
+
+                                                {
+                                                    <div class="table-cell description" id="stepDescription">
+                                                        <div class="call-tc-container">
+                                                            <span>Call </span>
+                                                            <input class="inputs called-tc " id="DescriptionTestStep-@slNo" type="text" value="@Html.Raw(testStep.description) " readonly style="cursor: pointer;" onclick="handleCalledTestCaseClick('@testStep.called_test_case.id')" />
+
+                                                            @*<textarea class="inputs called-tc Description" id="DescriptionTestStep-@slNo" data-id="DescriptionTestStep-@slNo">@Html.Raw(testStep.description) </textarea>*@
+                                                            @if (!viewMode)
+                                                            {
+                                                                <a href="#" class="link-icon" aria-label="Link">
+                                                                    <i class="fas fa-link"></i>
+                                                                </a>
+                                                            }
+                                                        </div>
+                                                    </div>
+
+                                                    @*<td id="stepExpected"><input type="text" value="@testStep.expected" readonly></td>*@
+                                                    <input type="hidden" id="CalledTestStepId" value="@testStep.called_test_case.id" />
+                                                    <input type="hidden" id="CalledTestStepVersion" value="@testStep.called_test_case.version" />
+
+                                                }
+
+                                                else
+
+                                                {
+                                                    <div class="table-cell description" id="stepDescription">
+
+                                                        @*<input class="inputs" value="@Html.Raw(testStep.description)" />*@
+                                                        @* <textarea class="non-expandable-textarea" id="DescriptionTestStep-@slNo" data-id="DescriptionTestStep-@slNo">@Html.Raw(testStep.description)</textarea> *@
+                                                        <div class="text-container @(viewMode?"":"Description")">
+                                                            <div @(!viewMode ? "contenteditable=true" : "") class="non-expandable-textarea  " id="DescriptionTestStep-@slNo" data-id="DescriptionTestStep-@slNo">
+                                                                @Html.Raw(@testStep.description)
+
+
+                                                            </div>
+                                                            @if (!viewMode)
+                                                            {
+                                                            <div contenteditable="false" class="editor-icon" style="display:none;">
+                                                                <i class="fa fa-pencil "></i>
+                                                            </div>
+                                                            }
+                                                        </div>
+                                                        @*<textarea class="inputs Description" id="DescriptionTestStep-@slNo" data-id="DescriptionTestStep-@slNo">@testStep.description</textarea>*@
+                                                    </div>
+
+                                                }
+
+                                                <!-- Expected Result (Input) -->
+                                                @if (testStep.called_test_case != null)
+
+                                                {
+                                                    <div class="table-cell result" id="stepExpected">
+                                                        <input class="inputs" type="text" value="@Html.Raw(testStep.expected)" readonly />
+                                                    </div>
+
+                                                    @*<td id="stepExpected"><input type="text" value="@testStep.expected" readonly></td>*@
+                                                    <input type="hidden" id="CalledTestStepId" value="@testStep.called_test_case.id" />
+
+                                                }
+
+                                                else
+
+                                                {
+                                                    <div class="table-cell result" id="stepExpected">
+
+                                                        @*<textarea class="inputs Description" data-expected-id="teststepExpected-@slNo">@testStep.expected</textarea>*@
+
+                                                        @*<input class="inputs" type="text" value="@Html.Raw(testStep.expected)" />*@
+                                                        @* <textarea class="non-expandable-textarea" data-expected-id="teststepExpected-@slNo">@Html.Raw(testStep.expected)</textarea> *@
+                                                        <div class="text-container @(viewMode?"":"Description")">
+                                                            <div @(!viewMode ? "contenteditable=true" : "") class="non-expandable-textarea" data-expected-id="teststepExpected-@slNo">
+                                                                @Html.Raw(@testStep.expected)
+                                                            </div>
+                                                            @if (!viewMode)
+                                                            {
+                                                            <div contenteditable="false" class="editor-icon" style="display:none;">
+                                                                <i class="fa fa-pencil "></i>
+                                                            </div>
+                                                            }
+                                                        </div>
+
+                                                    </div>
+
+
+                                                }
+
+                                                <!-- UAT Category (Dropdown) -->
+                                                <div class="table-cell category">
+                                                    <div class="testcase-input-7" id="UATCategory">
+
+                                                        @if (@Model.UATCategoryFieldValues != null && testStep.called_test_case == null)
+
+                                                        {
+                                                            <select class="testcase-text-wrapper-15 testcase-select" @(viewMode ? "disabled" : "")>
+
+                                                                @foreach (var item in @Model.UATCategoryFieldValues)
+
+                                                                {
+
+                                                                    // Determine if this option should be selected
+
+                                                                    //var isSelected = item.value.ToString() == testStep.customFieldInfo.FirstOrDefault(i => i.name == "UAT CATEGORY")?.value;
+
+                                                                    var isSelected = item.value.ToString() == testStep.customFieldInfo.FirstOrDefault(i => i.id == UAT_NextProj.Common_API.TestStepFieldsId.UATCategoryID)?.value;
+
+                                                                    // Build the option element as a string
+
+                                                                    var optionHtml = $"<option value=\"{item.value}\" {(isSelected ? "selected" : "")}>{item.label}</option>";
+
+                                                                    // Render the option HTML
+
+                                                                    @Html.Raw(optionHtml)
+
+                                                                }
+                                                            </select>
+                                                            <img class="testcase-img" src="/images/chevron-down-8.svg">
+
+                                                        }
+
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" id="TestStepId" value="@testStep.id" />
+                                                <input type="hidden" id="customFieldInfoId" value="@Configuration["TestStepsFields:UATCategoryID"]" />
+                                                <input type="hidden" id="customFieldInfoValue" value="UATCategoryCustomFieldValue" />
+
+                                                <!-- Action (Image) -->
+                                                @if (!viewMode)
+                                                {
+                                                    <div class="table-cell action">
+                                                        <div>
+                                                            <button type="button" class="deleteRowButton"><i class="fas fa-trash-alt"></i></button>
+                                                        </div>
+
+                                                    </div>
+                                                }
+                                            </div>
+
+                                        }
+
+                                    }
+                                </div>
+
+
+                            </div>
+                            @if (!viewMode)
+                            {
+                                <div class="testcase-frame-19">
+                                   
+                                    <button class="testcase-cell-13" id="addRowIcon"><i class="fa-solid fa-circle-plus"></i></button>
+                                </div>
+                            }
+
+
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+
+
+
+
+    @*Modal for Called Test Case*@
+    <!--<div class="modal" id="addCalledTestCaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Called Test Case</h3>
+                <button type="button" id="closeModal" class="close-button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-container">
+                    <input type="text" id="searchInputModal" placeholder="Search test cases...">
+                    <button type="button" id="searchButton"><i class="fas fa-search"></i></button>
+                </div>
+                <div id="searchResults">-->
+    @*Search results will be displayed here*@
+    <!--</div>
+                <div id="validationMessage">
+                </div>
+            </div>
+        </div>
+    </div>-->
+    <div class="defect-modal-overlay" id="addCalledTestCaseModal">
+        <div class="defect-modal-link-defect-search">
+            <div class="defect-modal-frame">
+                <div class="defect-modal-div">
+                    <div class="defect-modal-supporting-text-wrapper">
+                        <img class="test-execution-search" src="~/images/search-1.svg" />
+                        <input type="text" class="defect-modal-supporting-text" id="searchInputTCModal" placeholder="Search Test cases">
+                    </div>
+                    <button class="defect-modal-button" id="searchTCButton">
+                        <div class="defect-modal-search">SEARCH</div>
+                    </button>
+                </div>
+            </div>
+
+            <span id="addCalledTestcaseSearchMessageLabel" class="add-called-testcase-search-label"></span>
+            <header class="defect-modal-header">
+                <div class="defect-modal-text-wrapper">Search Results</div>
+            </header>
+            <div class="defect-modal-frame-2">
+                <div class="defect-modal-frame-3" id="modalDefectBody">
+                    <div class="defect-modal-header-2">
+                        @* <div class="defect-modal-header-cell">
+                        <input type="checkbox" class="modal-header-checkbox" id="headerCheckbox" />
+
+                        </div> *@
+                        <div class="defect-modal-header-cell defect-id">
+                            <div class="defect-modal-text-wrapper-2">PID</div>
+                        </div>
+                        <div class="defect-modal-header-cell defect-summary">
+                            <div class="defect-modal-text-wrapper-2">NAME</div>
+                        </div>
+                    </div>
+                    <div id="defectSearchScrollableContainer">
+                        @*row will render here*@
+
+                    </div>
+                </div>
+            </div>
+            <div class="defect-modal-frame-7">
+                <button class="defect-modal-button-2" id="closeModal">
+                    <div class="defect-modal-text-wrapper-5">CANCEL</div>
+                </button>
+            </div>
+        </div>
+        <div class="modal-load-spinner" id="modal-loading-spinner">
+            <div class="modal-spinner"></div>
+        </div>
+    </div>
+    @*Modal structure*@
+    <!--<div class="modalPopup" id="myModal">
+        <div class="modal-content-popup">
+            <div class="modal-body-popup">
+                <p id="modalMessage"></p>
+            </div>
+            <div class="modal-footer-popup">
+                <button class="btn btn-primary" id="okButton">OK</button>
+            </div>
+        </div>
+    </div>-->
+    <!-- Loading animation -->
+    <!--<div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>-->
+    <div class="message-modal-overlay" id="myModal">
+        <div class="message-modal-popup">
+            <p class="message-modal-text-wrapper" id="modalMessage"></p>
+            <div class="message-modal-group">
+                <button class="message-modal-button" id="okButton"><div class="message-modal-div">OK</div></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Popup Editor -->
+    <div id="popupEditor" class="popup-editor-container" style="display: none;">
+        <div class="popup-editor-header">
+            <button id="popupSaveBtn" class="popup-save-btn">
+                <i class="fa fa-check" aria-hidden="true"></i>
+            </button>
+            <button id="popupCloseBtn" class="popup-close-btn">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <textarea id="popupEditorTextarea" class="popup-editor-textarea"></textarea>
+    </div>
+
+    <script src="~/js/richTextEditor.js"></script>
+
+
+</body>
+
+<script>
+    window.initTinyMCE()
+    var automation = '@Configuration["TestCaseFields:AutomationID"]';
+    var uatCategory = '@Configuration["TestStepsFields:UATCategoryID"]';
+    var authorUatCategoryFieldValues = '@Html.Raw(Json.Serialize(Model.UATCategoryFieldValues))';
+    var parsedAuthorUatCategoryFieldValues = JSON.parse(authorUatCategoryFieldValues);
+    var technicalCategory = parsedAuthorUatCategoryFieldValues.find(function (category) {
+        return category.label === "Technical";
+    });
+
+ $(document).ready(function () {
+    // Step 1: Retrieve the ReqPid and testCases from sessionStorage
+     let reqPid = sessionStorage.getItem('ReqPid');  // Retrieve Requirement PID from sessionStorage
+     let reqName = sessionStorage.getItem('ReqName');  // Retrieve Requirement PID from sessionStorage
+    let testCases = JSON.parse(sessionStorage.getItem('testCases'));  // Retrieve the array of Test Case PIDs
+
+    // Step 2: Get the fallback test case PID from the data attribute (using jQuery)
+    let fallbackTestCasePid = $('#breadcrumb-container').data('testcase-pid');  // Retrieve from data attribute
+
+    // Step 3: Check if the data exists in sessionStorage
+    if (reqPid) {
+        // Step 4: Populate the Requirement PID (ReqPid)
+        $('#req-pid').text(`${reqPid}`);  // You can format this however you like
+    }
+
+    // Step 4: Build the breadcrumb for test cases
+    let breadcrumbHtml = '';
+
+    // Case 1: If there are test cases in sessionStorage
+    if (testCases && testCases.length > 0) {
+        testCases.forEach(function(testCase) {
+            breadcrumbHtml += `
+                <div class="testcase-text-3">${testCase}</div>
+                <img class="testcase-img-2" src="/images/frame-1.svg" />
+            `;
+        });
+    }
+    @*// Case 2: If there are no test cases, fall back to the Razor value (@testcase.pid)*@
+     if (fallbackTestCasePid) {
+        breadcrumbHtml += `
+            <div class="testcase-text-3">${fallbackTestCasePid}</div>
+        `;
+    }
+
+    // Step 5: Append the dynamically built breadcrumb HTML to the breadcrumb container
+     $('.testcase-breadcrumbs').append(breadcrumbHtml);
+
+     $('#reqDetails').text(`${reqPid} - # ${reqName}`)
+});
+
+
+
+    function handleCalledTestCaseClick(id) {
+        @* debugger; *@
+        var viewMode = @Json.Serialize(ViewBag.IsViewOnly ?? false);
+        console.log("ViewMode:", viewMode);
+        console.log("Called Test Case ID:", id);
+        showLoadingSpinner()
+        let pageurl = `../AuthorUAT/TestCaseDetails?id=${id}&viewOnly=true`
+        let testCases = [];
+        $('.testcase-text-3').each(function () {
+            testCases.push($(this).text().trim());  // Add the current test case to the array
+        });
+
+        // Step 2: Store the updated test cases array in sessionStorage
+        sessionStorage.setItem('testCases', JSON.stringify(testCases));
+        console.log("handleCalledTestCaseClick TestCases :", testCases); //
+        $.ajax({
+
+            url: pageurl,
+            type: 'GET',
+
+            success: function (response) {
+
+                $('#rightPanel').html(response);
+                hideLoadingSpinner()
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX Error: ", status, error);
+            }
+        });
+
+    }
+
+    $('#closeCalledTestCaseButton').on('click', function () {
+        @* debugger; *@
+        // Retrieve the current testCases array from sessionStorage
+        let testCases = JSON.parse(sessionStorage.getItem('testCases')) || [];
+
+        console.log("Updated testCases before removal:", testCases); // Optional: Log the updated array
+
+        if (testCases.length > 1) {
+            const lastId = testCases[testCases.length - 1];
+
+            // Call the existing function with the new last ID
+            handleCalledTestCaseClick(lastId);
+
+            // Remove the last item from the array
+            testCases.pop();
+
+            // Update the sessionStorage with the modified array
+            sessionStorage.setItem('testCases', JSON.stringify(testCases));
+
+            console.log("Updated testCases after removal:", testCases); // Optional: Log the updated array
+        } else {
+            
+            const lastId = testCases[0];
+            // Pass sessionStorage values or defaults to avoid reinitializing state
+            const req_pid = sessionStorage.getItem('ReqPid') || '';
+            const req_name = sessionStorage.getItem('ReqName') || '';
+            const pageNoState = sessionStorage.getItem('TestDetailsPageNo') || '';
+            handleLinkClick(lastId, req_pid, req_name, pageNoState);
+
+            // Clear the sessionStorage since no test cases are left
+            sessionStorage.setItem('testCases', JSON.stringify([]));
+        }
+    });
+
+
+
+</script>
+
+<script src="~/js/TestCaseDetails.js"></script>

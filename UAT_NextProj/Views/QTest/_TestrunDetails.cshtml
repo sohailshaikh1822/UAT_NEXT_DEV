@@ -1,0 +1,110 @@
+﻿@*@inject Microsoft.Extensions.Configuration.IConfiguration Configuration*@
+<link  id="dynamicCss" href="~/css/TestExecution/RightPanel.css" rel="stylesheet" />
+
+<div class="test-execution-frame-3">
+    <div class="test-execution-frame-6">
+        <div class="test-execution-frame-7">
+            <div class="test-execution-header"><div class="test-execution-text-wrapper-2">Assignee</div></div>
+            <div class="test-execution-component">
+                <div class="test-execution-radio">
+                    <input id="assignToMe" type="radio" name="SelectedRadioButton" value="@ViewData["Username"]" data-username="@ViewData["DisplayName"]" class="test-execution-radio-buttons">
+                    <label class="test-execution-text-2" for="assignToMe">Assigned to me</label>
+                </div>
+                <div class="test-execution-radio">
+                    <input id="viewAll" type="radio" name="SelectedRadioButton" value="all" checked class="test-execution-radio-buttons">
+                    <label class="test-execution-text-2" for="viewAll">View All</label>
+                </div>
+            </div>
+        </div>
+        <div class="test-execution-form-text-field">
+            <div class="test-execution-header"><div class="test-execution-text-wrapper-2">Status</div></div>
+            <div class="test-execution-input-2">
+                <div class="test-execution-div">
+                    <select id="statusDropdown" class="test-execution-text select-dropdown">
+                        @if (ViewBag.StatusOptions != null)
+                        {
+                            var statusOptions = ViewBag.StatusOptions;
+                            <option value="0" selected>Select an Option</option>
+                            @foreach (var statusOption in ViewBag.StatusOptions)
+                            {
+                                if (statusOption.is_active == true)
+                                {
+                                    <option value="@statusOption.value">
+                                        @statusOption.label
+                                    </option>
+                                }
+                            }
+
+                        }
+                    </select>
+                </div>
+                <img class="test-execution-chevron-down" src="~/images/chevron-down-3.svg" />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="table-content">
+<div id="testRunsTable">
+    <div class="testlisttable" id="existingTestCasesTable">
+
+        @* <div class="testlistrow">
+
+            <div class="header-1">
+                <div class="text-wrapper-15">Test Run ID</div>
+            </div>
+
+            <div class="header-1">
+                <div class="text-wrapper-15">Test Case ID</div>
+            </div> *@
+
+         @*    <div class="header-3">
+                <div class="text-wrapper-15">Release</div>
+            </div> *@
+
+           @*  <div class="header-name">
+                <div class="text-wrapper-15">Name</div>
+            </div>
+
+            <div class="header-3">
+                <div class="text-wrapper-15">QA User</div>
+            </div>
+            <div class="header-3">
+                <div class="text-wrapper-15">Business User</div>
+            </div>
+            <div class="header-2">
+                <div class="text-wrapper-15">Status</div>
+            </div> *@
+           @*  <div class="header-2">
+                <div class="text-wrapper-15">Priority</div>
+            </div> *@
+            @* <div class="header-5">
+                <div class="text-wrapper-15">Planned Start Date</div>
+            </div>
+            <div class="header-5">
+                <div class="text-wrapper-15">Planned End Date</div>
+            </div>
+            <div class="header-6">
+                <div class="text-wrapper-19">Action</div>
+            </div>
+        </div> *@
+
+    </div>
+    @*Row will render here*@
+</div>
+</div>
+<div class="PaginationTest" id="paginationTest">
+
+</div>
+
+@*Modal Message*@
+<div class="message-modal-overlay" id="myModal">
+    <div class="message-modal-popup">
+        <p class="message-modal-text-wrapper" id="modalMessage"></p>
+        <div class="message-modal-group">
+            <button class="message-modal-button" id="okButton"><div class="message-modal-div">OK</div></button>
+        </div>
+    </div>
+</div>
+@*<script>
+    var nonQAUserId = '@Configuration["TestRunFields:NonQAUsersID"]';
+</script>*@

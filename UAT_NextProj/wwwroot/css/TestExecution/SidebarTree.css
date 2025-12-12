@@ -1,0 +1,147 @@
+﻿#project {
+    width: 100%;
+}
+
+/*#sidebar-tree {
+    padding-bottom: 10px;
+    overflow: auto;
+    width: 100%;
+    margin-left: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: auto;
+}
+
+    #sidebar-tree span {
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    #sidebar-tree ul ul {
+        display: none;
+    }*/
+
+.simple-tree {
+    height: calc(100vh - 70px) !important;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: auto;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+   /* width: 100%;*/
+    margin-left: -20px;
+    margin-top: -10px;
+}
+
+
+ul {
+    list-style-type: none; /* Remove default list bullets */
+    padding-left: 20px; /* Indentation for nested items */
+}
+
+li {
+    margin: 5px 0; /* Spacing between items */
+}
+
+.parent_li > span {
+    font-size: 11px;
+    cursor: pointer; /* Change cursor to pointer for expandable items */
+}
+
+/* Shared layout for folders and files */
+.file-icon,
+.folder-icon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 10px;
+}
+
+    /* Folder and file icon color styles */
+    .folder-icon i {
+        color: #1da8d0;
+    }
+
+    .file-icon i {
+        color: #ffba00;
+    }
+
+/*.TriggerTestRun {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+}
+
+
+
+    .TriggerTestRun.active,
+    .folder-icon.active {
+        background-color: steelblue;*/ /* Set background color for the active item */
+        /*color: white;*/ /* Set text color for the active item */
+    /*}
+
+
+
+    .TriggerTestRun:hover,
+    .folder-icon:hover {
+        background-color: cadetblue;*/ /* Change background color on hover */
+
+        /*cursor: pointer;
+    }*/
+
+.TriggerTestRun {
+    transition: background-color 0.3s ease;
+}
+
+.TriggerTestRun.active {
+    background-color: #51becd;
+}
+
+
+/* Text styling */
+.TriggerTestRun,
+.folder-icon {
+    color: #344053;
+    letter-spacing: 0;
+    line-height: 20px;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+}
+
+    /* Active item background */
+    /*.TriggerTestRun.active,
+    .folder-icon.active {
+        background-color: #2bc3d64a;
+    }*/
+
+    /* Hover styling */
+    .TriggerTestRun:hover,
+    .folder-icon:hover {
+        background-color: #2bc3d64a;
+        cursor: pointer;
+    }
+
+/* Toggle (chevron) icon before folder */
+.toggle-icon {
+    margin-right: 5px;
+    cursor: pointer;
+    width: 16px;
+    text-align: center;
+    /* Ensure the color property is not overridden or crossed out */  
+    color: #7e8081 !important;
+    transition: transform 0.2s ease;
+}
+
+/* Rotate toggle icon when expanded */
+.folder-icon[data-expanded="true"] > .toggle-icon {
+    transform: rotate(90deg);
+}
+
+/* Font Awesome icon fix */
+.fa-solid,
+.fas {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    color: #16909af0;
+}
+

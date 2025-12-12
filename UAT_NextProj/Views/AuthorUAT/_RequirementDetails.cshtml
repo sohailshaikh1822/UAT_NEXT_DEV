@@ -1,0 +1,112 @@
+﻿@model UAT_NextProj.ViewModels.RequirementDetailsViewModel;
+<link href="~/css/AuthorUATTestCase/RequirementDetails.css" rel="stylesheet" />
+<link href="~/css/AuthorUATTestCase/Modal.css" rel="stylesheet" />
+<script defer src="~/js/requirementDetails.js"></script>
+<div id="rightPartialViewContainer">
+    
+    @if (@Model?.Requirements != null)
+    {
+        var req = @Model.Requirements as Requirement;
+        <input type="hidden" id="reqId" class="value" value="@req.id" />
+        <input type="hidden" id="hid_reqPid" class="value" value="@req.pid" />
+        <input type="hidden" id="hid_reqName" class="value" value="@req.name" />
+        <div class="breadcrumbs"><div class="text-2">@req.pid</div></div>
+        <div class="requirements-new">
+            <div class="frame-5">
+                <div class="text-3">@req.pid</div>
+                <div class="supporting-text-wrapper">
+                    <p class="supporting-text">
+                        @req.name
+                    </p>
+
+                </div>
+                <div class="req-name-tooltip"></div>
+                <img class="frame-6" id="rotatable-image" src="~/images/frame.svg" />
+
+            </div>
+            <div class="frame-7" id="property-collapsed">
+                <div class="description">
+                    <div class="text-4">Description</div>
+                    <div class="" style="width:100%">
+                        <div class="">
+                            <p class="text-i">
+                                <div class="text-wrapper-10">@Html.Raw(@req.properties.FirstOrDefault(i => i.field_name == "Description")?.field_value)</div>
+                            </p>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="frame-8">
+                    <div class="div-2">
+                        <div class="header"><div class="text-wrapper-11">Feature</div></div>
+                        <div class="input-wrapper">
+                            <div class="input-3">
+                                <p class="text-wrapper-12">@ViewBag.ModuleName</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-7-mod">
+                        <div class="div-3">
+                            <div class="header"><div class="text-wrapper-11">Link System</div></div>
+                            <div class="input-wrapper">
+                                <div class="input-3"><div class="text-wrapper-12">@req.properties.FirstOrDefault(i => i.field_name == "Linked System")?.field_value</div></div>
+                            </div>
+
+                        </div>
+                        <div class="div-3">
+                            <div class="header"><div class="text-wrapper-11">ADO Id</div></div>
+                            <div class="wrapper-4">
+                                <div class="input-3"><div class="text-wrapper-12">@req.properties.FirstOrDefault(i => i.field_name == "Link ID")?.field_value</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+    <div class="requirement" id="partialTestCaseContainer">
+        <partial name="_TestCaseList" model="@Model.TestCaseDetails" />
+
+    </div>
+    <div class="pagination" id="rd_paginationContainer"></div>
+
+
+    <!-- Loading animation -->
+    <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+</div>
+<script src="~/js/richTextEditor.js"></script>
+<script>
+
+    // Function to fetch test case details based on page number and action type
+    function fetchBatchTestCaseDetails(pageNumber, actionType) {
+        showLoadingSpinner();
+
+        $.ajax({
+            url: '/AuthorUAT/FetchBatchTestCaseDetails', // Backend endpoint for data fetching
+            type: 'GET',
+            data: {
+                batchNumber: pageNumber,
+                actionType: actionType
+            },
+            success: function (response) {
+                $('#partialTestCaseContainer').html(response);
+                hideLoadingSpinner();
+
+                // Update the current page display
+                displayCurrentPage();
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX Error: ", status, error);
+                hideLoadingSpinner(); // Ensure spinner is hidden in case of error
+            }
+        });
+    }
+
+</script>
+
+

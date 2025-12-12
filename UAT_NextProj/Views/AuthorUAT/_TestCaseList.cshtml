@@ -1,0 +1,425 @@
+﻿@using System.Text.Json;
+@model UAT_NextProj.Models.TestCaseDetails;
+<script src="~/js/confirmModal.js"></script>
+<script defer src="~/js/testcaseList.js"></script>
+<div class="frame-9" id="gridContainerExistingTestCases">
+
+    <input type="hidden" id="loggedInUsername" value="@ViewData["DisplayName"]" />
+        <div class="frame-10">
+            <div class="searchbox">
+                <div class="text-3">Linked Test Cases</div>
+            </div>
+            <button class="button" id="createTestCaseButton">
+                <img class="img-2" src="~/images/plus-1.svg" />
+                <div class="label-3">ADD TESTCASE</div>
+            </button>
+        </div>
+
+        <div class="testlisttable" id="existingTestCasesTable">
+            <!-- Tooltip Container -->
+            <div class="selected-name"></div>
+            <div class="testlistrow">
+
+                <div class="header-2">
+                    <div class="text-wrapper-13">Test Case ID</div>
+                </div>
+
+                <div class="header-3">
+                    <div class="text-wrapper-15">Name</div>
+                </div>
+
+                @*  <div class="testlistheadermax">
+                <div class="text-wrapper-15">Description</div>
+            </div>
+
+            <div class="header-45">
+                <div class="text-wrapper-15">Status</div>
+            </div> *@
+
+                <div class="header-2">
+                    <div class="text-wrapper-15">Type</div>
+                </div>
+
+                @*  <div class="header-46">
+                <div class="text-wrapper-15">Priority</div>
+            </div> *@
+                <div class="header-3">
+                    <div class="text-wrapper-15">QA User</div>
+                </div>
+                <div class="header-47">
+                    <div class="text-wrapper-15">Business User</div>
+                </div>
+                <div class="header-48">
+                    <div class="text-wrapper-19">Action</div>
+                </div>
+            </div>
+            <div id="testRunItems">
+                @if (@Model?.items?.Count > 0)
+                {
+                    var testCaseDetailsList = @Model?.items;
+                    <div class="requirements testlistframe-11" id="existingTestCasesInnerTable">
+                        @foreach (TCItem testCaseDetails in testCaseDetailsList)
+                        {
+                            var status = testCaseDetails.properties.FirstOrDefault(i => i.field_id == UAT_NextProj.Common_API.TestCaseIds.StatusID)?.field_value_name?.Replace(" ", "") ?? "default"; ;
+                            var priority = testCaseDetails.properties.FirstOrDefault(i => i.field_id == UAT_NextProj.Common_API.TestCaseIds.PriorityID)?.field_value_name;
+
+
+                            <div class="testlistrow" data-testcaseid'='@testCaseDetails.id'>
+                                @* <td><a asp-controller="AuthorUAT" action="TestCaseDetails" asp-route-id="@testCaseDetails.id">@testCaseDetails.pid</a></td> *@
+                                <div class="testlistcell">
+                                    <a class="text-wrapper-14" onclick="handleLinkClick('@testCaseDetails.id')">@testCaseDetails.pid</a>
+                                </div>
+                                <div class="testlistcell2 table-name">
+                                    <div class="element-verify-the-wrapper">
+                                        <p class="element-verify-the">@testCaseDetails.name</p>
+                                    </div>
+                                </div>
+                                @*   <div class="testlistcell2">
+                                <div class="element-verify-the-wrapper">
+                                    <div class="element-verify-the">@Html.Raw(testCaseDetails.description)</div>
+                                </div>
+                            </div>
+                            <div class="testlistcell45">
+                                <div class="ellipse @status"></div> <!-- Apply status class -->
+                                <div class="text-wrapper-16">@Html.Raw(status)</div>
+                             </div> *@
+                                <div class="testlistcell">
+                                    <div class="text-wrapper-17">@testCaseDetails.properties.FirstOrDefault(i => i.field_id == UAT_NextProj.Common_API.TestCaseIds.TypeID)?.field_value_name</div>
+                                </div>
+                                @*  <div class="testlistcell46">
+                                <div class="overlap-group">
+                                    <div class="rectangle @priority"></div> <!-- Apply priority class -->
+                                    <div class="text-wrapper-18 @priority">@priority</div> <!-- Apply priority text class -->
+                                </div>
+                            </div> *@
+                                <div class="testlistcell2">
+                                    <div class="text-wrapper-29">@testCaseDetails.properties.FirstOrDefault(i => i.field_id == UAT_NextProj.Common_API.TestCaseIds.AssignedToID)?.field_value_name</div>
+                                </div>
+                                <div class="testlistcell47">
+
+                                    <div class="text-wrapper-29">@testCaseDetails.properties.FirstOrDefault(i => i.field_id == UAT_NextProj.Common_API.TestCaseIds.NonQaUserID)?.field_value_name</div>
+                                </div>
+
+                                <div class="testlistcell48">
+                                    <div class="frame-23">
+                                        <img data-testcaseid='@testCaseDetails.id' class="cell-4 unlinkRowButton" id="unlinkTestCase" src="~/images/cell.png" />
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="requirements testcase-text-6">
+                        There is no Test case Linked to the Selected Requirement
+                    </div>
+                }
+            </div>
+
+        </div>
+         
+</div>
+
+
+@await Component.InvokeAsync("ModalDialog")
+<!-- Modal for New Test Cases -->
+<div class="modal" id="createTestCasesModal">
+    @await Component.InvokeAsync("ModalDialog")
+    <div class="modal-content">
+        <form id="createTestCasesForm">
+            <div class="modal-body">
+                <div class="table-container new-steps-container">
+                    <div class="table-header">
+                        <h3>Create Test Cases</h3>
+                        <button type="button" id="addRowButton" class="testcase-button">ADD ROW</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="newTestCasesTable">
+                            <thead>
+                                <tr>
+                                    <th>Name <span style="color: red;">*</span></th>
+                                    <th>Description</th>
+                                    <th>QA User</th>
+                                    <th>Business User</th>
+                                    <th>Priority</th>
+                                    <th>Precondition</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- empty row by default -->
+                                <tr id="templateAddTestCase">
+                                    <td><input type="text" name="name[]" maxlength="500" required></td>
+                                    <td><input type="text" name="description[]" required></td>
+                                    <td>
+                                        <div class="dropdown-container">
+                                            <select name="assignTo[]" class="assignToDropdown testcase-text-wrapper-15 testcase-select" required></select>
+                                            <img class="testcase-img" src="/images/chevron-down-8.svg">
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown-container">
+                                            <select name="nonQaUser[]" class="nonQaUserDropdown testcase-text-wrapper-15 testcase-select" required></select>
+                                            <img class="testcase-img" src="/images/chevron-down-8.svg">
+                                        </div>
+                                    </td>
+                                    <td style="width: 105px;">
+                                        <div class="dropdown-container">
+                                            <select name="priority[]" class="priorityDropdown testcase-text-wrapper-15 testcase-select" required></select>
+                                            <img class="testcase-img" src="/images/chevron-down-8.svg">
+                                        </div>
+                                    </td>
+                                    <td><input type="text" name="precondition[]" required></td>
+                                    <td><button type="button" class="deleteRowButton"><i class="fas fa-trash-alt"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="saveButton" class="testcase-button">SAVE</button>
+                        <button type="button" id="closeModal" class="testcase-close-button">CLOSE</button>
+                        @* <button type="button" id="discardButton">Discard</button> *@
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmation Popup HTML -->
+
+<div class="message-modal-overlay" id="confirmUnlinkModal">
+    <div class="message-modal-popup">
+        <p class="message-modal-title">Confirmation</p>
+        <p class="message-modal-text-wrapper">Do you want to unlink the test case?</p>
+        <div class="button-container">
+            <button class="save-button" id="confirmYesButton"><div class="test-execution-label-3">YES</div></button>
+            <button class="confirm-no-button" id="confirmNoButton"><div class="test-execution-clear">NO</div></button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal structure-->
+<div class="short-message-modal-overlay" id="myModal">
+    <div class="short-message-modal-popup">
+        <p class="message-modal-title">Message</p>
+        <p class="short-message-modal-text-wrapper" id="modalMessage"></p>
+        <div class="short-message-modal-group">
+            <button class="message-modal-button" id="okButton"><div class="message-modal-div">OK</div></button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Loading animation -->
+<div id="loading-spinner" class="loading-spinner">
+    <div class="spinner"></div>
+</div>
+<div class="modal-load-spinner" id="modal-loading-spinner">
+    <div class="modal-spinner"></div>
+</div>
+
+<script>
+
+    var currentPage = @Model?.pageNumber; // Default page
+    var totalEntries = @Model?.totalEntries; // You can replace this with your actual total entry count if it's dynamic
+    var totalPages = @Model?.totalBatches; // Total pages fetched from the server-side
+    var containerSelector = '#rd_paginationContainer'; // Selector for pagination container
+
+   
+
+    // Function to display the current page number with navigation buttons
+   function displayCurrentPage() {
+     $(containerSelector).html(''); // Clear existing content
+ 
+     // Showing total entries
+     $(containerSelector).append('<span class="entry-info">Total ' + totalEntries + ' Entries</span> ');
+ 
+     if (currentPage > 1) {
+         $(containerSelector).append(`<img class="img-2 active test-case-pagination-button" id="firstPage" src="../images/chevron-right-8.svg" data-page="1" alt="First Page" style="cursor: pointer;transform: rotate(180deg);" />`); // << symbol
+     } else {
+         $(containerSelector).append(`<img class="img-2 disabled" src="../images/chevron-right.svg" alt="First Page" />`); // Disabled if on the first page
+     }
+ 
+     // Previous arrow
+     if (currentPage > 1) {
+         $(containerSelector).append(`<img class="img-2 active test-case-pagination-button" id="prevPage" src="../images/chevron-right-7.svg" data-page="${currentPage - 1}" alt="Previous" style="cursor: pointer;transform: rotate(180deg);" />`); // < symbol
+     } else {
+         $(containerSelector).append(`<img class="img-2 disabled" src="../images/chevron-right-1.svg" alt="Previous" />`); // Disabled if first page
+     }
+ 
+     // Current page and total pages display
+     $(containerSelector).append(`<div class="test-case-pagination-item"><div class="test-case-text-wrapper-9">${currentPage}</div></div>`);
+ 
+     // Next arrow
+     if (currentPage < totalPages) {
+         $(containerSelector).append(`<img class="img-2 active test-case-pagination-button" id="nextPage" src="../images/chevron-right-7.svg" data-page="${currentPage + 1}" alt="Next" style="cursor: pointer;" />`); // > symbol
+     } else {
+         $(containerSelector).append(`<img class="img-2 disabled" src="../images/chevron-right-1.svg" style="transform: rotate(180deg); alt="Next" />`); // Disabled if last page
+     }
+ 
+     // Last page button
+     if (currentPage < totalPages) {
+         $(containerSelector).append(`<img class="img-2 active test-case-pagination-button" id="lastPage" src="../images/chevron-right-8.svg" data-page="${totalPages}" alt="Last Page" style="cursor: pointer;" />`); // >> symbol
+     } else {
+         $(containerSelector).append(`<img class="img-2 disabled" src="../images/chevron-right.svg" style="transform: rotate(180deg); alt="Last Page" />`); // Disabled if on the last page
+     }
+ 
+     // Add event listeners for the arrows
+     $('#firstPage').off('click').on('click', function () {
+         goToFirstPage();
+     });
+ 
+     $('#prevPage').off('click').on('click', function () {
+         goToPreviousPage();
+     });
+ 
+     $('#nextPage').off('click').on('click', function () {
+         goToNextPage();
+     });
+ 
+     $('#lastPage').off('click').on('click', function () {
+         goToLastPage();
+     });
+}
+
+    // Logic to fetch the next page (if required)
+    function goToNextPage() {
+        if (currentPage < totalPages) {
+            currentPage++;
+            fetchBatchTestCaseDetails(currentPage, 'Pagination');
+        }
+    }
+
+    // Logic to fetch the previous page (if required)
+    function goToPreviousPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            fetchBatchTestCaseDetails(currentPage, 'Pagination');
+        }
+    }
+
+    // Logic to fetch the first page
+    function goToFirstPage() {
+        currentPage = 1;
+        fetchBatchTestCaseDetails(currentPage, 'Pagination');
+    }
+
+    // Logic to fetch the last page
+    function goToLastPage() {
+        currentPage = totalPages;
+        fetchBatchTestCaseDetails(currentPage, 'Pagination');
+    }
+
+    // When the page is ready, display the current page with navigation
+    $(document).ready(function () {
+        displayCurrentPage();
+        // if (totalPages > 1) {
+        //     displayCurrentPage(); Display the initial page and navigation arrows
+        // }
+    });
+
+    function getActivePageNumber() {
+        return currentPage;
+    }
+
+    function isLastPage() {
+        return totalPages;
+    }
+
+    function isLastEntry() {
+
+        // Check if totalEntries % 10 == 1
+        const isModConditionMet = totalEntries % 10 === 1;
+
+        // Return 'yes' only if both conditions are true
+        if (isModConditionMet) {
+            return 'yes';
+        }
+
+        return 'no'; // Return 'no' if any condition is false
+    }
+
+    function isNextPageRequired() {
+
+        // Check if totalEntries % 10 == 0
+        const nextPageFlag = totalEntries % 10 === 0;
+
+        return nextPageFlag;
+    }
+
+    var req_pid=''
+    var req_name =''
+    var pageNoState =''
+    function handleLinkClick(id, req_pid = '', req_name = '', pageNoState = '') {
+        // debugger
+            sessionStorage.setItem('CurrentPageName', 'AuthorTestCaseDetailsPage');
+        sessionStorage.setItem('TestDetailsId', id);
+        console.log('handleLinkClick called with:', id);
+        //event.preventDefault(); // Prevent the default link behavior
+        //window.location.href = `../AuthorUAT/TestCaseDetails2?id=${id}`;
+        showLoadingSpinner()
+ 
+        if( req_pid == '' && req_name == '' && pageNoState == '' )
+        {
+            req_pid = document.getElementById('hid_reqPid').value;
+            req_name = document.getElementById('hid_reqName').value;
+            pageNoState = document.querySelector('.test-case-pagination-item').textContent.trim();
+            console.log("===>366");
+            sessionStorage.setItem('ReqPid', req_pid);
+            sessionStorage.setItem('ReqName', req_name);
+            sessionStorage.setItem('testCases', JSON.stringify([]));
+            sessionStorage.setItem('TestDetailsPageNo', pageNoState);
+        }
+         
+        //get the hitsory details to be pushed req-id and page no of test case list
+        //history.pushState({currentPage: pageNoState}, '');
+        let pageurl = `../AuthorUAT/TestCaseDetails?id=${id}&req_pid=${req_pid}&req_name=${req_name}`
+        sessionStorage.setItem('currentPage', pageNoState);
+        sessionStorage.setItem('TestCaseDetailsPageUrl',pageurl )
+
+        $.ajax({
+
+            url:pageurl ,
+            type: 'GET',
+
+            success: function (response) {
+                
+                $('#rightPanel').html(response);
+                hideLoadingSpinner()
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX Error: ", status, error);
+            }
+        });
+    }
+
+
+
+    window.ReloadTestDetailsPage = function(){
+        // debugger
+        let id = sessionStorage.getItem("TestDetailsId")
+        let TestDetailsPid = sessionStorage.getItem('TestDetailsPid');
+        let TestDetailsName = sessionStorage.getItem('TestDetailsName');
+        let TestDetailsPageNo = sessionStorage.getItem('TestDetailsPageNo');
+        handleLinkClick(id, TestDetailsPid,TestDetailsName, TestDetailsPageNo)
+    }
+
+
+    function showLoadingSpinner() {
+        $('#loading-spinner').show();
+    }
+
+    // Hide loading spinner
+    function hideLoadingSpinner() {
+
+        $('#loading-spinner').hide();
+    }
+
+</script>
+
+
+

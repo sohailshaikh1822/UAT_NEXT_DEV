@@ -1,0 +1,326 @@
+﻿/* Styles for the confirmation popup */
+.message-modal-overlay {
+    display: none; /* Hide modal by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    overflow: auto;
+}
+
+.message-modal-popup {
+    height: 145px;
+    width: 300px;
+    margin: 15% 38%;
+    display: inline-flex;
+    flex-direction: column;
+    /* align-items: center; */
+    /* justify-content: center; */
+    gap: 30px;
+    /* padding: 9px 159px 70px 10px; */
+    position: relative;
+    background-color: #ffffff;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+    .message-modal-popup .message-modal-text-wrapper {
+        position: relative;
+        width: fit-content;
+        margin-top: -1px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        color: var(--variable-collection-text-normal);
+        font-size: 11px;
+        letter-spacing: 0;
+        line-height: 20px;
+        top: -1px;
+        left: 45px;
+        white-space: nowrap;
+    }
+
+    .message-modal-popup .message-modal-group {
+        position: relative;
+        width: 80px;
+        height: 40px;
+    }
+
+    .message-modal-popup .message-modal-title {
+        position: relative;
+        top: 16px;
+        left: 15px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        font-size: 12px;
+        letter-spacing: 0;
+        line-height: 20px;
+    }
+
+.short-message-modal-overlay {
+    display: none; /* Hide modal by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    overflow: auto;
+}
+
+.short-message-modal-popup {
+    height: 120px;
+    width: 270px;
+    margin: 15% 38%;
+    display: inline-flex;
+    flex-direction: column;
+    /* align-items: center; */
+    /* justify-content: center; */
+    /* gap: 30px; */
+    /* padding: 46px 80px; */
+    position: relative;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    .short-message-modal-popup .short-message-modal-text-wrapper {
+        position: relative;
+        width: fit-content;
+        /* margin-top: -1px; */
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        color: var(--variable-collection-text-normal);
+        font-size: 11px;
+        letter-spacing: 0;
+        line-height: 20px;
+        white-space: nowrap;
+        top: 17px;
+        left: 35px;
+    }
+
+    .short-message-modal-popup .short-message-modal-group {
+        background-color: aliceblue;
+        align-items: center;
+        height: 40px;
+        justify-content: end;
+        position: relative;
+        width: 100%;
+        display: flex;
+        gap: 10px;
+        padding-right: 12px;
+        top: 60px;
+    }
+
+    .short-message-modal-popup .message-modal-button {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        /* width: 80px; */
+        height: 25px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        background-color: #ffb700;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    .short-message-modal-popup .message-modal-title {
+        position: relative;
+        top: 10px;
+        left: 15px;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        font-size: 12px;
+        letter-spacing: 0;
+        line-height: 20px;
+    }
+
+    .message-modal-popup .message-modal-button {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        width: 80px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        background-color: #ffb700;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+.short-message-modal-popup .message-modal-div {
+    position: relative;
+    width: fit-content;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 500;
+    color: var(--color-tokens-text-button);
+    font-size: 10px;
+    text-align: center;
+    letter-spacing: 0.28px;
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+.button-container {
+    background-color: aliceblue;
+    align-items: center;
+    height: 54px;
+    justify-content: end;
+    position: relative;
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    padding-right: 12px;
+    top: 0px;
+}
+
+
+
+
+.requirements .test-execution-label-3 {
+    width: fit-content;
+    color: var(--color-tokens-text-button);
+    text-align: center;
+    letter-spacing: 0.28px;
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    position: relative;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 500;
+    font-size: 10px;
+}
+
+.requirements .test-execution-clear {
+    position: relative;
+    width: fit-content;
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 500;
+    color: var(--color-tokens-functional-primary-normal);
+    font-size: 10px;
+    text-align: center;
+    letter-spacing: 0.28px;
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+
+.save-button {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    height: 25px;
+    align-items: center;
+    justify-content: center;
+    gap: var(--layout-space-extra-small);
+    padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+    position: relative;
+    flex: 0 0 auto;
+    background-color: #ffb700;
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+    .save-button:hover {
+        opacity: 0.8; /* Reduce opacity on hover */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+.confirm-no-button {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    height: 25px;
+    align-items: center;
+    justify-content: center;
+    gap: var(--layout-space-extra-small);
+    padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+    position: relative;
+    flex: 0 0 auto;
+    background-color: var(--color-tokens-neutral-white-duplicate);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid;
+    border-color: var(--color-tokens-functional-primary-normal);
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+    .confirm-no-button:hover {
+        border-color: gray;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+
+
+
+
+
+  
+
+    .message-modal-popup .message-modal-group {
+        position: relative;
+        width: 80px;
+        height: 40px;
+    }
+
+    .message-modal-popup .message-modal-button {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        width: 80px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: var(--layout-space-extra-small);
+        padding: var(--variable-collection-XS) var(--variable-collection-s) var(--variable-collection-XS) var(--variable-collection-s);
+        position: relative;
+        background-color: #ffb700;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .message-modal-popup .message-modal-div {
+        position: relative;
+        width: fit-content;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-weight: 500;
+        color: var(--color-tokens-text-button);
+        font-size: 12px;
+        text-align: center;
+        letter-spacing: 0.28px;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+    }
